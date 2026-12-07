@@ -361,6 +361,22 @@
 <script>
 /* ================== TRANSLATIONS ================== */
 const T = {
+  de: {
+    appTitle: "Gesundheitspass", banner: "PROTOTYP: Keine echten Patientendaten verwenden. Nur in diesem Browser gespeichert. Kein Ersatz für medizinische Versorgung; bitte mit Apotheke, Arzt oder Originalunterlagen prüfen.",
+    nav: { dashboard: "Übersicht", foryou: "Für Sie ✨", profile: "Profil", medications: "Medikamente", allergies: "Allergien", conditions: "Diagnosen", labs: "Laborwerte", history: "Besuche & Impfungen", documents: "Dokumente", careteam: "Behandlungsteam", reminders: "Erinnerungen", travel: "Reisekarte", emergency: "Notfall", sharing: "Teilen & Export", privacy: "Datenschutz & Daten" },
+    save: "Speichern", add: "Hinzufügen", cancel: "Abbrechen", delete: "Löschen", print: "Drucken / PDF speichern", export: "JSON exportieren", import: "JSON importieren", reset: "Demodaten wiederherstellen",
+    none: "Nichts erfasst", active: "Aktiv", stopped: "Beendet", today: "Heute", dashboardTitle: "Ihre Gesundheit auf einen Blick", lock: "Sperren",
+    locked: "Dieser Pass ist gesperrt. Geben Sie Ihre PIN ein, um ihn anzuzeigen.", recentLabs: "Aktuelle Laborwerte", upcoming: "Letzte Impfungen",
+    stats: { meds: "Aktive Medikamente", allergies: "Allergien", labs: "Laborwerte", visits: "Besuche" }
+  },
+  sv: {
+    appTitle: "Hälsopass", banner: "PROTOTYP: Använd inte riktiga patientuppgifter. Sparas endast i den här webbläsaren. Ersätter inte vård; kontrollera med din apotekare, läkare eller originalhandlingar.",
+    nav: { dashboard: "Översikt", foryou: "För dig ✨", profile: "Profil", medications: "Läkemedel", allergies: "Allergier", conditions: "Diagnoser", labs: "Labbsvar", history: "Besök & vaccin", documents: "Dokument", careteam: "Vårdteam", reminders: "Påminnelser", travel: "Reskort", emergency: "Akut", sharing: "Dela & exportera", privacy: "Integritet & data" },
+    save: "Spara", add: "Lägg till", cancel: "Avbryt", delete: "Ta bort", print: "Skriv ut / spara PDF", export: "Exportera JSON", import: "Importera JSON", reset: "Återställ demodata",
+    none: "Inget registrerat", active: "Aktiv", stopped: "Avslutad", today: "Idag", dashboardTitle: "Din hälsa i korthet", lock: "Lås",
+    locked: "Passet är låst. Ange din PIN för att visa det.", recentLabs: "Senaste labbsvar", upcoming: "Senaste vaccinationer",
+    stats: { meds: "Aktiva läkemedel", allergies: "Allergier", labs: "Labbsvar", visits: "Besök" }
+  },
   zh: {
     appTitle: "健康护照", banner: "原型版本，请勿输入真实患者数据。数据仅保存在此浏览器中。不能替代临床护理；请与药剂师、医生或原始记录核对。",
     nav: { dashboard: "总览", foryou: "为您推荐 ✨", profile: "个人资料", medications: "药物", allergies: "过敏", conditions: "病史", labs: "化验结果", history: "就诊与疫苗", documents: "文件", careteam: "医疗团队", reminders: "提醒", travel: "旅行卡", emergency: "紧急情况", sharing: "分享与导出", privacy: "隐私与数据" },
@@ -1763,7 +1779,7 @@ window.sendPack = function() {
 };
 
 /* ================== LANGUAGES ================== */
-const LANGS = [["en", "English"], ["zh", "中文"], ["hi", "हिन्दी"], ["es", "Español"], ["ar", "العربية"], ["fa", "فارسی"], ["fr", "Français"]];
+const LANGS = [["en", "English"], ["zh", "中文"], ["hi", "हिन्दी"], ["es", "Español"], ["ar", "العربية"], ["fa", "فارسی"], ["de", "Deutsch"], ["sv", "Svenska"], ["fr", "Français"]];
 const I18N_EXTRA = {}; // English text -> translated text, for detailed strings added later
 function langOptions(sel) { return LANGS.map(([c, n]) => `<option value="${c}" ${c === sel ? "selected" : ""}>${n}</option>`).join(""); }
 function applyDir() { document.documentElement.lang = currentLang; document.documentElement.dir = ["ar", "fa"].includes(currentLang) ? "rtl" : "ltr"; }
