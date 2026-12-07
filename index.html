@@ -200,6 +200,33 @@
   .chip.active { color: #fff; border-color: transparent; background: linear-gradient(120deg, #9a87f0, #e79bc8); }
   .chip.active span { background: rgba(255,255,255,.3); }
 
+  /* ===== For You ===== */
+  .sugg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .sugg { background: rgba(255,255,255,.65); border: 1px solid rgba(255,255,255,.95); border-radius: 20px; padding: 16px; box-shadow: inset 0 1px 0 #fff, 0 6px 16px rgba(123,106,214,.08); display: flex; flex-direction: column; gap: 10px; }
+  .sugg-head { display: flex; gap: 12px; align-items: center; }
+  .sugg-ico { font-size: 22px; width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 14px; background: linear-gradient(135deg, #efe9ff, #e3f7f8); }
+  .why { font-size: 13px; color: var(--ink-2); background: rgba(239,233,255,.5); border-radius: 12px; padding: 8px 12px; }
+  .why ul { margin: 4px 0 0; padding-left: 18px; }
+  .sugg-actions { display: flex; gap: 8px; align-items: center; margin-top: auto; }
+  .alert { padding: 10px 14px; border-radius: 14px; margin: 8px 0; font-weight: 500; border: 1px solid rgba(255,255,255,.9); }
+  .alert.danger { background: var(--danger-soft); color: #8f2a4b; }
+  .alert.warn { background: var(--warn-soft); color: #7d520f; }
+  .alert.info { background: var(--info-soft); color: #2f5f93; }
+  .alert.ok { background: var(--ok-soft); color: #2a6d5d; }
+  .slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .slot { background: rgba(255,255,255,.55); border-radius: 18px; padding: 12px 14px; border: 1px solid rgba(255,255,255,.9); }
+  .slot h3 { margin: 0 0 8px; }
+  .pack-item { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(123,106,214,.1); }
+  .pack-item:last-child { border-bottom: none; }
+  .pack-item > div { flex: 1; }
+  .pill-dot { width: 26px; height: 12px; flex: none; border-radius: 99px; background: linear-gradient(90deg, #c9bcff 50%, #f7b6d8 50%); box-shadow: inset 0 2px 3px rgba(255,255,255,.9), inset 0 -2px 3px rgba(123,106,214,.35); }
+  .strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 14px; }
+  .day { display: flex; flex-direction: column; gap: 4px; align-items: center; font-size: 12px; color: var(--muted); }
+  .day .cell { width: 100%; min-height: 34px; display: grid; place-items: center; border-radius: 12px; font-size: 10px; letter-spacing: 1px;
+    background: linear-gradient(160deg, rgba(255,255,255,.9), rgba(239,233,255,.7)); border: 1px solid rgba(255,255,255,.95); box-shadow: inset 0 -3px 6px rgba(123,106,214,.12), 0 3px 8px rgba(123,106,214,.1); }
+  .day .cell.am { color: #9a87f0; } .day .cell.pm { color: #e08bb8; }
+  button.btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
   /* ===== Modal & toasts ===== */
   .modal { position: fixed; inset: 0; z-index: 50; background: rgba(59,54,86,.35); backdrop-filter: blur(6px); display: grid; place-items: center; padding: 20px; }
   .modal-box { width: min(900px, 100%); height: min(90vh, 1000px); display: flex; flex-direction: column; background: rgba(255,255,255,.85); backdrop-filter: blur(20px); border: 1px solid #fff; border-radius: 24px; box-shadow: 0 30px 80px rgba(59,54,86,.3); overflow: hidden; }
@@ -315,6 +342,9 @@
   <!-- PRIVACY -->
   <section id="view-privacy" class="hidden"></section>
 
+  <!-- FOR YOU (personalized) -->
+  <section id="view-foryou" class="hidden"></section>
+
   <!-- SEARCH RESULTS -->
   <section id="view-search" class="hidden"></section>
 
@@ -326,7 +356,7 @@ const T = {
   en: {
     appTitle: "HealthPassport",
     banner: "PROTOTYPE, NOT FOR REAL PATIENT DATA. Stored only in this browser. Not a substitute for clinical care; verify with your pharmacist, doctor or the original record.",
-    nav: { dashboard: "Dashboard", profile: "Profile", medications: "Medications", allergies: "Allergies", conditions: "Conditions", labs: "Lab Results", history: "Visits & Immunizations", emergency: "Emergency", sharing: "Share & Export", privacy: "Privacy & Data", documents: "Documents", careteam: "Care Team", reminders: "Reminders", travel: "Travel Card" },
+    nav: { dashboard: "Dashboard", foryou: "For You ✨", profile: "Profile", medications: "Medications", allergies: "Allergies", conditions: "Conditions", labs: "Lab Results", history: "Visits & Immunizations", emergency: "Emergency", sharing: "Share & Export", privacy: "Privacy & Data", documents: "Documents", careteam: "Care Team", reminders: "Reminders", travel: "Travel Card" },
     save: "Save", add: "Add", cancel: "Cancel", delete: "Delete", print: "Print / Save PDF", export: "Export JSON", import: "Import JSON", reset: "Reset to demo data",
     none: "None recorded", active: "Active", stopped: "Stopped", today: "Today",
     dashboardTitle: "Your health at a glance",
@@ -349,7 +379,7 @@ const T = {
   fr: {
     appTitle: "PasseportSanté",
     banner: "PROTOTYPE, PAS DE VRAIES DONNÉES DE PATIENTS. Stockées uniquement dans ce navigateur. Ne remplace pas les soins; vérifiez avec votre pharmacien, médecin ou le dossier original.",
-    nav: { dashboard: "Tableau de bord", profile: "Profil", medications: "Médicaments", allergies: "Allergies", conditions: "Conditions", labs: "Résultats de laboratoire", history: "Visites et vaccins", emergency: "Urgence", sharing: "Partager et exporter", privacy: "Confidentialité et données", documents: "Documents", careteam: "Équipe de soins", reminders: "Rappels", travel: "Carte de voyage" },
+    nav: { dashboard: "Tableau de bord", foryou: "Pour vous ✨", profile: "Profil", medications: "Médicaments", allergies: "Allergies", conditions: "Conditions", labs: "Résultats de laboratoire", history: "Visites et vaccins", emergency: "Urgence", sharing: "Partager et exporter", privacy: "Confidentialité et données", documents: "Documents", careteam: "Équipe de soins", reminders: "Rappels", travel: "Carte de voyage" },
     save: "Enregistrer", add: "Ajouter", cancel: "Annuler", delete: "Supprimer", print: "Imprimer / PDF", export: "Exporter JSON", import: "Importer JSON", reset: "Rétablir les données de démo",
     none: "Aucun enregistré", active: "Actif", stopped: "Arrêté", today: "Aujourd'hui",
     dashboardTitle: "Votre santé en un coup d'œil",
@@ -398,6 +428,7 @@ function demoData() {
       { id: uid(), date: "2025-07-02", test: "HbA1c", value: 6.9, unit: "%", low: 4.0, high: 6.0, source: "LifeLabs (demo)", fileName: "" },
       { id: uid(), date: "2026-01-08", test: "HbA1c", value: 6.6, unit: "%", low: 4.0, high: 6.0, source: "LifeLabs (demo)", fileName: "" },
       { id: uid(), date: "2026-01-08", test: "LDL cholesterol", value: 3.2, unit: "mmol/L", low: 0, high: 3.0, source: "LifeLabs (demo)", fileName: "" },
+      { id: uid(), date: "2026-01-08", test: "Vitamin D (25-OH)", value: 48, unit: "nmol/L", low: 75, high: 250, source: "LifeLabs (demo)", fileName: "" },
       { id: uid(), date: "2026-01-08", test: "Potassium", value: 4.1, unit: "mmol/L", low: 3.5, high: 5.1, source: "LifeLabs (demo)", fileName: "" }
     ],
     visits: [
@@ -428,6 +459,8 @@ function demoData() {
 
 let data = load();
 for (const k of ["documents", "careTeam", "reminders", "shareHistory"]) if (!Array.isArray(data[k])) data[k] = [];
+if (!data.lifestyle) data.lifestyle = { diet: "omnivore", fish: "rarely", dairy: "moderate", sun: "low", pregnancy: "no", kidney: "no", alcohol: "low", smoking: "no", activity: "moderate", goals: ["energy", "heart"] };
+if (!data.pack) data.pack = { partner: "My Daily Vitamin Pack", items: [], status: "draft", dismissed: [], consent: false, orders: [] };
 let currentView = "dashboard";
 let currentLang = data.profile.language || "en";
 let locked = !!data.pin;
@@ -491,7 +524,7 @@ function sparkline(points, w = 320, h = 140) {
 }
 
 /* ================== NAVIGATION ================== */
-const VIEWS = ["dashboard","profile","medications","allergies","conditions","labs","history","documents","careteam","reminders","travel","emergency","sharing","privacy"];
+const VIEWS = ["dashboard","foryou","profile","medications","allergies","conditions","labs","history","documents","careteam","reminders","travel","emergency","sharing","privacy"];
 function buildNav() {
   const x = t();
   document.getElementById("nav").innerHTML = VIEWS.map(v =>
@@ -525,7 +558,7 @@ function render() {
   const fns = {
     dashboard: renderDashboard, profile: renderProfile, medications: renderMeds, allergies: renderAllergies,
     conditions: renderConds, labs: renderLabs, history: renderHistory, emergency: renderEmergency,
-    sharing: renderShareCenter, privacy: renderPrivacy, search: renderSearch,
+    sharing: renderShareCenter, privacy: renderPrivacy, search: renderSearch, foryou: renderForYou,
     documents: renderDocuments, careteam: renderCareTeam, reminders: renderReminders, travel: renderTravel
   };
   if (locked && !unlocked) { renderLock(); return; }
@@ -557,6 +590,7 @@ function renderDashboard() {
     <h2 style="margin-top:0">${x.dashboardTitle}</h2>
     ${renderGuide()}
     <div class="quick no-print">
+      <button class="qa" onclick="show('foryou')"><span>✨</span>${L("My personalized plan", "Mon plan personnalisé")}</button>
       <button class="qa" onclick="show('medications')"><span>💊</span>${L("Add medication", "Ajouter un médicament")}</button>
       <button class="qa" onclick="show('labs')"><span>🧪</span>${L("Add lab result", "Ajouter une analyse")}</button>
       <button class="qa" onclick="show('documents')"><span>📄</span>${L("Upload document", "Téléverser un document")}</button>
@@ -1399,6 +1433,284 @@ function fallbackCopy(text, done) {
   try { document.execCommand("copy"); done(); } catch (e) { toast(L("Copy failed. Use Preview and copy from there.", "Échec de la copie."), "warn"); }
   ta.remove();
 }
+
+/* ================== FOR YOU: PERSONALIZATION ENGINE ================== */
+/* Rule-based and transparent: every suggestion lists the exact reasons from the user's own record.
+   Suggestions are for discussion with a pharmacist; nothing is "prescribed" by the app. */
+function ensurePersonal() {
+  if (!data.lifestyle) data.lifestyle = { diet: "omnivore", fish: "rarely", dairy: "moderate", sun: "low", pregnancy: "no", kidney: "no", alcohol: "low", smoking: "no", activity: "moderate", goals: [] };
+  if (!data.pack) data.pack = { partner: "My Daily Vitamin Pack", items: [], status: "draft", dismissed: [], consent: false, orders: [] };
+}
+const RX = {
+  metformin: /metformin|glucophage/i,
+  ppi: /omeprazole|pantoprazole|esomeprazole|lansoprazole|rabeprazole|dexlansoprazole|losec|tecta|nexium|pantoloc/i,
+  levo: /levothyroxine|synthroid|eltroxin/i,
+  anticoag: /warfarin|coumadin|apixaban|eliquis|rivaroxaban|xarelto|dabigatran|pradaxa|edoxaban|clopidogrel|plavix|ticagrelor/i,
+  warfarin: /warfarin|coumadin/i,
+  raas: /ramipril|lisinopril|enalapril|perindopril|quinapril|trandolapril|losartan|valsartan|irbesartan|candesartan|telmisartan|olmesartan|spironolactone|eplerenone/i,
+  chelate: /ciprofloxacin|levofloxacin|moxifloxacin|doxycycline|tetracycline|minocycline|bisphosphonate|alendronate|risedronate/i,
+  serotonergic: /sertraline|fluoxetine|citalopram|escitalopram|paroxetine|venlafaxine|duloxetine|contracept|cyclosporine|tacrolimus|warfarin/i,
+  statin: /atorvastatin|rosuvastatin|simvastatin|pravastatin|lipitor|crestor/i
+};
+function latestLab(re) {
+  return [...data.labs].filter(l => re.test(l.test)).sort((a, b) => b.date.localeCompare(a.date))[0];
+}
+
+function personalize() {
+  ensurePersonal();
+  const ls = data.lifestyle, p = data.profile;
+  const a = Number(age(p.dob)) || 0;
+  const active = data.medications.filter(m => m.status === "active");
+  const takes = re => active.find(m => re.test(m.name));
+  const out = {};
+  const add = (id, o, why) => {
+    if (!out[id]) out[id] = { id, why: [], ...o };
+    out[id].why.push(why);
+  };
+
+  // Vitamin D
+  const vd = latestLab(/vitamin d|25-?oh/i);
+  if (vd && vd.value < vd.low) add("vitd", { name: "Vitamin D3", dose: "1000–2000 IU daily", slot: "morning", evidence: "strong", kind: "supplement", match: /vitamin d/i },
+    L(`Your vitamin D was ${vd.value} ${vd.unit} on ${vd.date} (below ${vd.low})`, `Votre vitamine D était ${vd.value} ${vd.unit} le ${vd.date} (sous ${vd.low})`));
+  if (ls.sun !== "high") add("vitd", { name: "Vitamin D3", dose: "1000 IU daily", slot: "morning", evidence: "strong", kind: "supplement", match: /vitamin d/i },
+    L("Little sun exposure, and in Canada the sun is too weak to make vitamin D from about October to March", "Peu de soleil; au Canada, le soleil est trop faible d'octobre à mars"));
+  if (a >= 50) add("vitd", { name: "Vitamin D3", dose: "1000 IU daily", slot: "morning", evidence: "strong", kind: "supplement", match: /vitamin d/i },
+    L("Age 50+: Health Canada advises a daily vitamin D supplement", "50 ans et plus : Santé Canada recommande un supplément quotidien"));
+
+  // Vitamin B12
+  const b12 = latestLab(/b12|cobalamin/i);
+  const b12o = { name: "Vitamin B12", dose: "1000 mcg daily", slot: "morning", evidence: "moderate", kind: "supplement", match: /b12|cobalamin/i };
+  if (takes(RX.metformin)) {
+    add("b12", b12o, L(`You take ${takes(RX.metformin).name}, which can lower B12 over time`, `Vous prenez ${takes(RX.metformin).name}, qui peut diminuer la B12`));
+    if (!b12) add("b12test", { name: L("Ask for a B12 blood test", "Demandez un dosage de B12"), kind: "test", evidence: "strong" },
+      L("Recommended periodically for people on metformin; no B12 result is on file", "Recommandé avec la metformine; aucun résultat au dossier"));
+  }
+  if (takes(RX.ppi)) add("b12", b12o, L(`Long-term ${takes(RX.ppi).name} can reduce B12 absorption`, `${takes(RX.ppi).name} à long terme peut réduire l'absorption`));
+  if (ls.diet === "vegan" || ls.diet === "vegetarian") add("b12", b12o, L("Plant-based diets contain little or no B12", "Les régimes végétaliens contiennent peu de B12"));
+  if (b12 && b12.value < b12.low) add("b12", b12o, L(`Your B12 was low (${b12.value} ${b12.unit})`, `Votre B12 était basse (${b12.value} ${b12.unit})`));
+
+  // Folic acid
+  if (["planning", "pregnant", "possible", "breastfeeding"].includes(ls.pregnancy))
+    add("folic", { name: L("Prenatal multivitamin with folic acid", "Multivitamine prénatale avec acide folique"), dose: "0.4 mg folic acid daily", slot: "morning", evidence: "strong", kind: "supplement", match: /folic|prenatal/i },
+      L("Health Canada recommends 0.4 mg folic acid daily for anyone who could become pregnant", "Santé Canada recommande 0,4 mg d'acide folique par jour"));
+
+  // Omega-3
+  if (ls.fish === "rarely") add("omega3", { name: ls.diet === "vegan" ? "Omega-3 (algae-based)" : "Omega-3 (fish oil)", dose: "250–500 mg EPA+DHA daily", slot: "evening", evidence: "moderate", kind: "supplement", match: /omega|fish oil/i },
+    L("You rarely eat fatty fish (Canada's Food Guide suggests fish regularly)", "Vous mangez rarement du poisson gras"));
+  if ((ls.goals || []).includes("heart") && ls.fish !== "often") add("omega3", { name: "Omega-3 (fish oil)", dose: "250–500 mg EPA+DHA daily", slot: "evening", evidence: "moderate", kind: "supplement", match: /omega|fish oil/i },
+    L("Your goal: heart health", "Votre objectif : santé cardiaque"));
+
+  // Calcium
+  if (ls.dairy === "low") add("calcium", { name: "Calcium citrate", dose: "500 mg daily (top-up only)", slot: "evening", evidence: "moderate", kind: "supplement", match: /calcium/i },
+    L("Low dairy/fortified foods; food first, supplement only to fill the gap", "Peu de produits laitiers; l'alimentation d'abord"));
+  if ((ls.goals || []).includes("bones") && p.sex === "F" && a >= 50) add("calcium", { name: "Calcium citrate", dose: "500 mg daily (top-up only)", slot: "evening", evidence: "moderate", kind: "supplement", match: /calcium/i },
+    L("Your goal: bone health, age 50+", "Votre objectif : santé osseuse, 50 ans et plus"));
+
+  // Iron
+  const ferr = latestLab(/ferritin/i);
+  if (ferr && ferr.value < ferr.low) add("iron", { name: L("Iron (only after your doctor confirms)", "Fer (après confirmation du médecin)"), dose: L("as directed", "selon l'avis médical"), slot: "morning", evidence: "strong", kind: "supplement", match: /iron|ferrous/i },
+    L(`Your ferritin was low (${ferr.value} ${ferr.unit})`, `Votre ferritine était basse (${ferr.value} ${ferr.unit})`));
+  if (ls.diet === "vegan" && p.sex === "F" && !ferr) add("irontest", { name: L("Ask for an iron (ferritin) test", "Demandez un dosage de ferritine"), kind: "test", evidence: "moderate" },
+    L("Plant-based diet and no iron result on file", "Régime végétalien et aucun résultat au dossier"));
+
+  // Magnesium
+  if ((ls.goals || []).includes("sleep")) add("mag", { name: "Magnesium glycinate", dose: "200 mg at bedtime", slot: "evening", evidence: "limited", kind: "supplement", match: /magnesium/i },
+    L("Your goal: better sleep (evidence is limited; sleep habits come first)", "Votre objectif : mieux dormir (preuves limitées)"));
+  if (takes(RX.ppi)) add("magtest", { name: L("Ask for a magnesium level", "Demandez un dosage du magnésium"), kind: "test", evidence: "moderate" },
+    L("Long-term acid reducers can lower magnesium", "Les réducteurs d'acide peuvent diminuer le magnésium"));
+
+  // Energy goal → tests, not pills
+  if ((ls.goals || []).includes("energy")) add("energytest", { name: L("Fatigue check: B12, ferritin, vitamin D, TSH", "Bilan fatigue : B12, ferritine, vitamine D, TSH"), kind: "test", evidence: "strong" },
+    L("Your goal: more energy. Testing first avoids guessing with supplements", "Votre objectif : plus d'énergie. Tester avant de deviner"));
+
+  // Lifestyle
+  if (ls.smoking === "yes") add("quit", { name: L("Quit-smoking support (your pharmacist can help)", "Aide pour arrêter de fumer (votre pharmacien peut aider)"), kind: "lifestyle", evidence: "strong" },
+    L("Smoking: the single most effective change for your health", "Tabagisme : le changement le plus efficace"));
+  if (ls.activity === "low") add("move", { name: L("Aim for 150 minutes of activity a week", "Visez 150 minutes d'activité par semaine"), kind: "lifestyle", evidence: "strong" },
+    L("Canadian 24-Hour Movement Guidelines", "Directives canadiennes en matière de mouvement"));
+
+  const list = Object.values(out).filter(s => !data.pack.dismissed.includes(s.id));
+  list.forEach(s => {
+    s.already = s.match ? !!active.find(m => s.match.test(m.name)) : false;
+    s.inPack = s.match ? !!data.pack.items.find(i => s.match.test(i.name)) : false;
+  });
+  const order = { strong: 0, moderate: 1, limited: 2 };
+  return list.sort((x, y) => (x.kind === "supplement" ? 0 : x.kind === "test" ? 1 : 2) - (y.kind === "supplement" ? 0 : y.kind === "test" ? 1 : 2) || order[x.evidence] - order[y.evidence]);
+}
+
+function safetyChecks() {
+  ensurePersonal();
+  const ls = data.lifestyle;
+  const meds = data.medications.filter(m => m.status === "active").map(m => m.name);
+  const pack = data.pack.items.map(i => i.name);
+  const all = [...meds, ...pack];
+  const find = re => all.filter(n => re.test(n));
+  const alerts = [];
+  const pair = (reA, reB, level, msg) => {
+    const A = find(reA), B = find(reB);
+    if (A.length && B.length) alerts.push({ level, msg: msg(A[0], B[0]) });
+  };
+  const minerals = /calcium|iron|ferrous|magnesium|zinc|multivitamin|prenatal/i;
+  pair(RX.levo, minerals, "warn", (a, b) => L(`${a} + ${b}: take ${b} at least 4 hours apart from ${a}.`, `${a} + ${b} : espacez d'au moins 4 heures.`));
+  pair(RX.chelate, minerals, "warn", (a, b) => L(`${a} + ${b}: minerals block absorption; separate doses (ask your pharmacist for timing).`, `${a} + ${b} : espacez les prises.`));
+  pair(RX.anticoag, /omega|fish oil|vitamin e|ginkgo|turmeric|curcumin|garlic/i, "danger", (a, b) => L(`${a} + ${b}: may increase bleeding risk. Talk to your pharmacist before starting.`, `${a} + ${b} : risque accru de saignement.`));
+  pair(RX.warfarin, /vitamin k|multivitamin|green tea extract/i, "danger", (a, b) => L(`${a} + ${b}: can change your INR. Keep intake consistent and tell your clinic.`, `${a} + ${b} : peut modifier votre RNI.`));
+  pair(RX.raas, /potassium/i, "danger", (a, b) => L(`${a} + ${b}: risk of high potassium. Do not add potassium unless prescribed.`, `${a} + ${b} : risque d'hyperkaliémie.`));
+  pair(RX.serotonergic, /st\.? ?john/i, "danger", (a, b) => L(`${a} + ${b}: serious interaction. Avoid St. John's wort.`, `${a} + ${b} : interaction grave.`));
+  pair(/calcium/i, /iron|ferrous/i, "info", () => L("Calcium and iron compete for absorption: put them in different time slots.", "Calcium et fer : prenez-les à des moments différents."));
+  if (["planning", "pregnant", "possible"].includes(ls.pregnancy) && find(/vitamin a|retinol/i).length)
+    alerts.push({ level: "danger", msg: L("High-dose vitamin A (retinol) should be avoided in pregnancy.", "Éviter la vitamine A à forte dose pendant la grossesse.") });
+  if (ls.kidney === "yes" && find(/magnesium|potassium|vitamin d/i).length)
+    alerts.push({ level: "warn", msg: L("Kidney disease: magnesium, potassium and high-dose vitamin D need your doctor's approval.", "Maladie rénale : approbation médicale nécessaire.") });
+  const allergies = data.allergies.map(a => a.substance.toLowerCase());
+  pack.forEach(n => allergies.forEach(al => { if (al.length > 3 && n.toLowerCase().includes(al.split(" ")[0])) alerts.push({ level: "danger", msg: L(`${n} may contain ${al}, which you are allergic to.`, `${n} pourrait contenir ${al} (allergie).`) }); }));
+  const dupD = find(/vitamin d/i); if (dupD.length > 1) alerts.push({ level: "info", msg: L(`Vitamin D appears more than once (${dupD.join(", ")}): check the total daily dose.`, `Vitamine D en double : vérifiez la dose totale.`) });
+  return alerts;
+}
+
+const EVIDENCE = { strong: ["Strong evidence", "Preuves solides", "flag-normal"], moderate: ["Moderate evidence", "Preuves modérées", "sev-mild"], limited: ["Limited evidence", "Preuves limitées", "flag-low"] };
+const PACK_STATUS = {
+  draft: ["Draft", "Brouillon", "sev-mild"], review: ["Awaiting pharmacist review", "En attente du pharmacien", "flag-low"],
+  approved: ["Approved by pharmacist", "Approuvé par le pharmacien", "flag-normal"], sent: ["Sent to pack service", "Envoyé au service", "flag-normal"]
+};
+
+function renderForYou() {
+  ensurePersonal();
+  const ls = data.lifestyle, pk = data.pack;
+  const sugg = personalize();
+  const alerts = safetyChecks();
+  const sel = (id, opts) => `<select id="${id}">${opts.map(([v, en, fr]) => `<option value="${v}" ${ls[id.slice(3)] === v ? "selected" : ""}>${L(en, fr)}</option>`).join("")}</select>`;
+  const goals = [["energy", "More energy", "Plus d'énergie"], ["sleep", "Better sleep", "Meilleur sommeil"], ["heart", "Heart health", "Santé cardiaque"], ["bones", "Bone health", "Santé osseuse"], ["immunity", "Immunity", "Immunité"], ["pregnancy", "Pregnancy prep", "Préparation grossesse"]];
+
+  const suggCards = sugg.map(s => {
+    const ev = EVIDENCE[s.evidence];
+    const icon = s.kind === "supplement" ? "💊" : s.kind === "test" ? "🧪" : "🌿";
+    let action = "";
+    if (s.kind === "supplement") action = s.already ? `<span class="badge flag-normal">${L("Already taking", "Déjà pris")}</span>`
+      : s.inPack ? `<span class="badge flag-normal">${L("In your pack", "Dans votre pilulier")}</span>`
+      : `<button class="btn" onclick="addToPack('${s.id}')">+ ${L("Add to my daily pack", "Ajouter au pilulier")}</button>`;
+    return `<div class="sugg">
+      <div class="sugg-head"><span class="sugg-ico">${icon}</span><div><strong>${esc(s.name)}</strong>${s.dose ? `<div class="muted">${esc(s.dose)}</div>` : ""}</div>
+        <span class="badge ${ev[2]}" style="margin-left:auto">${L(ev[0], ev[1])}</span></div>
+      <div class="why"><b>${L("Why this is suggested for you", "Pourquoi pour vous")}:</b><ul>${s.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>
+      <div class="sugg-actions">${action}<button class="del" onclick="dismissSugg('${s.id}')">${L("Not for me", "Pas pour moi")}</button></div>
+    </div>`;
+  }).join("") || `<p class="empty">${L("No suggestions right now. Update your answers above or add lab results.", "Aucune suggestion pour l'instant.")}</p>`;
+
+  const alertHtml = alerts.length ? alerts.map(a => `<div class="alert ${a.level}">${a.level === "danger" ? "⛔" : a.level === "warn" ? "⚠️" : "ℹ️"} ${esc(a.msg)}</div>`).join("")
+    : `<div class="alert ok">✓ ${L("No interactions found between your medications and your pack.", "Aucune interaction trouvée.")}</div>`;
+  const dangers = alerts.filter(a => a.level === "danger").length;
+
+  const slotCol = slot => {
+    const items = pk.items.filter(i => i.slot === slot);
+    return `<div class="slot"><h3>${slot === "morning" ? L("☀️ Morning", "☀️ Matin") : L("🌙 Evening", "🌙 Soir")}</h3>
+      ${items.map(i => `<div class="pack-item"><span class="pill-dot"></span><div><strong>${esc(i.name)}</strong><div class="muted">${esc(i.dose)}</div></div>
+        <button class="del" title="${L("Move", "Déplacer")}" onclick="moveSlot('${i.id}')">⇄</button><button class="del" onclick="removeFromPack('${i.id}')">✕</button></div>`).join("")
+        || `<p class="empty">${L("Empty", "Vide")}</p>`}</div>`;
+  };
+  const st = PACK_STATUS[pk.status];
+  const strip = ["M", "T", "W", "T", "F", "S", "S"].map(d => `<div class="day"><b>${d}</b>
+    <span class="cell am">${pk.items.filter(i => i.slot === "morning").length ? "●".repeat(Math.min(4, pk.items.filter(i => i.slot === "morning").length)) : ""}</span>
+    <span class="cell pm">${pk.items.filter(i => i.slot === "evening").length ? "●".repeat(Math.min(4, pk.items.filter(i => i.slot === "evening").length)) : ""}</span></div>`).join("");
+  const orders = pk.orders.map(o => `<tr><td>${new Date(o.t).toLocaleDateString()}</td><td>${esc(o.partner)}</td><td>${o.items.length} ${L("items", "articles")}</td><td>${esc(o.frequency)}</td><td>${esc(o.status)}</td></tr>`).join("")
+    || emptyRow(L("No requests yet.", "Aucune demande."), 5);
+
+  document.getElementById("view-foryou").innerHTML = `
+    <h2 style="margin-top:0">${L("Made for you", "Fait pour vous")}</h2>
+    <p class="muted" style="margin-top:-8px">${L("Suggestions come from your own medications, lab results, conditions and answers. Each one shows exactly why. They are for discussion with your pharmacist, not a prescription.", "Les suggestions viennent de vos médicaments, analyses, conditions et réponses. À discuter avec votre pharmacien.")}</p>
+
+    <div class="card"><h2><span class="stepnum">1</span> ${L("About you", "À propos de vous")}</h2>
+      <div class="row">
+        <div><label>${L("Diet", "Alimentation")}</label>${sel("ls_diet", [["omnivore", "Everything", "Omnivore"], ["pescatarian", "Pescatarian", "Pescétarien"], ["vegetarian", "Vegetarian", "Végétarien"], ["vegan", "Vegan", "Végétalien"]])}</div>
+        <div><label>${L("Fatty fish", "Poisson gras")}</label>${sel("ls_fish", [["rarely", "Rarely", "Rarement"], ["sometimes", "1x a week", "1x par semaine"], ["often", "2+ a week", "2+ par semaine"]])}</div>
+        <div><label>${L("Dairy / fortified drinks", "Produits laitiers / boissons enrichies")}</label>${sel("ls_dairy", [["low", "Less than 1 a day", "Moins de 1 par jour"], ["moderate", "1–2 a day", "1–2 par jour"], ["high", "3+ a day", "3+ par jour"]])}</div>
+        <div><label>${L("Sun exposure", "Exposition au soleil")}</label>${sel("ls_sun", [["low", "Mostly indoors", "Surtout à l'intérieur"], ["moderate", "Some", "Modérée"], ["high", "Lots, year-round", "Beaucoup, toute l'année"]])}</div>
+      </div>
+      <div class="row">
+        <div><label>${L("Pregnancy", "Grossesse")}</label>${sel("ls_pregnancy", [["no", "Not applicable", "Non applicable"], ["possible", "Could become pregnant", "Pourrait devenir enceinte"], ["planning", "Planning", "Planifiée"], ["pregnant", "Pregnant", "Enceinte"], ["breastfeeding", "Breastfeeding", "Allaitement"]])}</div>
+        <div><label>${L("Kidney disease", "Maladie rénale")}</label>${sel("ls_kidney", [["no", "No", "Non"], ["yes", "Yes", "Oui"]])}</div>
+        <div><label>${L("Activity", "Activité")}</label>${sel("ls_activity", [["low", "Low", "Faible"], ["moderate", "Moderate", "Modérée"], ["high", "High", "Élevée"]])}</div>
+        <div><label>${L("Smoking", "Tabac")}</label>${sel("ls_smoking", [["no", "No", "Non"], ["yes", "Yes", "Oui"]])}</div>
+      </div>
+      <label>${L("Your goals", "Vos objectifs")}</label>
+      <div class="chips">${goals.map(([k, en, fr]) => `<label class="chip ${ls.goals.includes(k) ? "active" : ""}"><input type="checkbox" class="lsgoal" value="${k}" ${ls.goals.includes(k) ? "checked" : ""} style="display:none">${L(en, fr)}</label>`).join("")}</div>
+      <p><button class="btn" onclick="saveLifestyle()">${L("Update my suggestions", "Mettre à jour mes suggestions")}</button></p>
+    </div>
+
+    <div class="card"><h2><span class="stepnum">2</span> ${L("Your personalized suggestions", "Vos suggestions personnalisées")}</h2>
+      <div class="sugg-grid">${suggCards}</div>
+      ${pk.dismissed.length ? `<p><button class="del" onclick="data.pack.dismissed=[]; save(); render()">${L("Show hidden suggestions", "Afficher les suggestions masquées")} (${pk.dismissed.length})</button></p>` : ""}
+    </div>
+
+    <div class="card"><h2><span class="stepnum">3</span> ${L("Safety check", "Vérification de sécurité")}</h2>
+      <p class="muted">${L("Checks your current medications, allergies and pack together.", "Vérifie vos médicaments, allergies et pilulier ensemble.")}</p>
+      ${alertHtml}</div>
+
+    <div class="card"><h2><span class="stepnum">4</span> ${L("My Daily Pack", "Mon pilulier quotidien")}</h2>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+        <span class="badge ${st[2]}">${L(st[0], st[1])}</span>
+        <span class="muted">${L("Packed and delivered by", "Préparé et livré par")}</span>
+        <input id="pk_partner" value="${esc(pk.partner)}" style="max-width:260px" onchange="data.pack.partner=this.value; save()">
+      </div>
+      <div class="slots">${slotCol("morning")}${slotCol("evening")}</div>
+      <div class="strip">${strip}</div>
+      <div class="row" style="margin-top:12px">
+        <div><label>${L("Delivery", "Livraison")}</label><select id="pk_freq"><option>${L("Every 4 weeks", "Toutes les 4 semaines")}</option><option>${L("Every 8 weeks", "Toutes les 8 semaines")}</option><option>${L("One time", "Une seule fois")}</option></select></div>
+      </div>
+      <label class="check" style="margin-top:12px"><input type="checkbox" id="pk_consent" ${pk.consent ? "checked" : ""} onchange="data.pack.consent=this.checked; save()">
+        ${L(`I agree to share my pack list, allergies and current medications with ${esc(pk.partner)} so they can prepare my pack safely.`, `J'accepte de partager ma liste, mes allergies et mes médicaments avec ${esc(pk.partner)}.`)}</label>
+      <div class="actions" style="margin-top:10px">
+        ${pk.status === "draft" ? `<button class="btn" onclick="requestReview()" ${pk.items.length ? "" : "disabled"}>${L("Request pharmacist review", "Demander la révision du pharmacien")}</button>` : ""}
+        ${pk.status === "review" ? `<button class="btn ghost" onclick="approvePack()">✓ ${L("Pharmacist approves (demo)", "Approbation du pharmacien (démo)")}</button>` : ""}
+        ${pk.status === "approved" || pk.status === "sent" ? `<button class="btn" onclick="sendPack()">📦 ${L("Send to", "Envoyer à")} ${esc(pk.partner)}</button>` : ""}
+        ${pk.status !== "draft" ? `<button class="del" onclick="data.pack.status='draft'; save(); render()">${L("Edit pack", "Modifier")}</button>` : ""}
+      </div>
+      <p class="muted">${L("Every pack must be reviewed by a pharmacist before it can be sent. Changing the pack sends it back for review.", "Chaque pilulier doit être révisé par un pharmacien. Toute modification exige une nouvelle révision.")}
+        ${dangers ? `<br><b style="color:var(--danger)">${L(`${dangers} serious safety alert(s) must be resolved first.`, `${dangers} alerte(s) grave(s) à résoudre.`)}</b>` : ""}</p>
+      <table><thead><tr><th>${L("Date", "Date")}</th><th>${L("Service", "Service")}</th><th>${L("Pack", "Pilulier")}</th><th>${L("Delivery", "Livraison")}</th><th>${L("Status", "Statut")}</th></tr></thead><tbody>${orders}</tbody></table>
+    </div>`;
+
+  document.querySelectorAll(".lsgoal").forEach(cb => cb.onchange = () => cb.parentElement.classList.toggle("active", cb.checked));
+}
+
+window.saveLifestyle = function() {
+  ["diet", "fish", "dairy", "sun", "pregnancy", "kidney", "activity", "smoking"].forEach(k => data.lifestyle[k] = document.getElementById("ls_" + k).value);
+  data.lifestyle.goals = [...document.querySelectorAll(".lsgoal:checked")].map(c => c.value);
+  logEvent("Personalization answers updated"); save(); render();
+  toast(L("Suggestions updated.", "Suggestions mises à jour."));
+};
+window.addToPack = function(id) {
+  const s = personalize().find(x => x.id === id);
+  if (!s) return;
+  data.pack.items.push({ id: uid(), name: s.name, dose: s.dose, slot: s.slot || "morning", from: id });
+  if (data.pack.status !== "draft") data.pack.status = "draft";
+  logEvent(`Added to daily pack: ${s.name}`); save(); render();
+  toast(L(`${s.name} added to your pack.`, `${s.name} ajouté au pilulier.`));
+};
+window.removeFromPack = function(id) {
+  data.pack.items = data.pack.items.filter(i => i.id !== id); data.pack.status = "draft"; save(); render();
+};
+window.moveSlot = function(id) {
+  const i = data.pack.items.find(x => x.id === id); i.slot = i.slot === "morning" ? "evening" : "morning"; data.pack.status = "draft"; save(); render();
+};
+window.dismissSugg = function(id) { data.pack.dismissed.push(id); save(); render(); };
+window.requestReview = function() {
+  if (!data.pack.items.length) return;
+  data.pack.status = "review"; logEvent("Daily pack sent for pharmacist review"); save(); render();
+  toast(L("Sent to your pharmacist for review.", "Envoyé à votre pharmacien."));
+};
+window.approvePack = function() {
+  if (safetyChecks().some(a => a.level === "danger")) { toast(L("Resolve the serious safety alerts first.", "Résolvez d'abord les alertes graves."), "warn"); return; }
+  data.pack.status = "approved"; data.pack.reviewedAt = new Date().toISOString(); logEvent("Daily pack approved by pharmacist (demo)"); save(); render();
+};
+window.sendPack = function() {
+  const pk = data.pack;
+  if (pk.status !== "approved" && pk.status !== "sent") return;
+  if (!pk.consent) { toast(L("Please tick the consent box first.", "Veuillez cocher la case de consentement."), "warn"); return; }
+  pk.orders.unshift({ t: new Date().toISOString(), partner: pk.partner, items: pk.items.map(i => ({ ...i })), frequency: document.getElementById("pk_freq").value, status: L("Request sent (simulated)", "Demande envoyée (simulée)") });
+  pk.status = "sent"; logEvent(`Daily pack request sent to ${pk.partner}`); save(); render();
+  toast(L(`Request sent to ${pk.partner} (simulated). Checkout happens on their site.`, `Demande envoyée à ${pk.partner} (simulée).`));
+};
 
 /* ================== INIT ================== */
 document.getElementById("globalSearch").addEventListener("input", e => {
