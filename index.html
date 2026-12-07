@@ -100,6 +100,18 @@
   <!-- SHARING -->
   <section id="view-sharing" class="hidden"></section>
 
+  <!-- DOCUMENTS -->
+  <section id="view-documents" class="hidden"></section>
+
+  <!-- CARE TEAM -->
+  <section id="view-careteam" class="hidden"></section>
+
+  <!-- REMINDERS -->
+  <section id="view-reminders" class="hidden"></section>
+
+  <!-- TRAVEL CARD -->
+  <section id="view-travel" class="hidden"></section>
+
   <!-- PRIVACY -->
   <section id="view-privacy" class="hidden"></section>
 
@@ -111,7 +123,7 @@ const T = {
   en: {
     appTitle: "HealthPassport",
     banner: "PROTOTYPE, NOT FOR REAL PATIENT DATA. Stored only in this browser. Not a substitute for clinical care; verify with your pharmacist, doctor or the original record.",
-    nav: { dashboard: "Dashboard", profile: "Profile", medications: "Medications", allergies: "Allergies", conditions: "Conditions", labs: "Lab Results", history: "Visits & Immunizations", emergency: "Emergency", sharing: "Sharing", privacy: "Privacy & Data" },
+    nav: { dashboard: "Dashboard", profile: "Profile", medications: "Medications", allergies: "Allergies", conditions: "Conditions", labs: "Lab Results", history: "Visits & Immunizations", emergency: "Emergency", sharing: "Sharing", privacy: "Privacy & Data", documents: "Documents", careteam: "Care Team", reminders: "Reminders", travel: "Travel Card" },
     save: "Save", add: "Add", cancel: "Cancel", delete: "Delete", print: "Print / Save PDF", export: "Export JSON", import: "Import JSON", reset: "Reset to demo data",
     none: "None recorded", active: "Active", stopped: "Stopped", today: "Today",
     dashboardTitle: "Your health at a glance",
@@ -134,7 +146,7 @@ const T = {
   fr: {
     appTitle: "PasseportSanté",
     banner: "PROTOTYPE, PAS DE VRAIES DONNÉES DE PATIENTS. Stockées uniquement dans ce navigateur. Ne remplace pas les soins; vérifiez avec votre pharmacien, médecin ou le dossier original.",
-    nav: { dashboard: "Tableau de bord", profile: "Profil", medications: "Médicaments", allergies: "Allergies", conditions: "Conditions", labs: "Résultats de laboratoire", history: "Visites et vaccins", emergency: "Urgence", sharing: "Partage", privacy: "Confidentialité et données" },
+    nav: { dashboard: "Tableau de bord", profile: "Profil", medications: "Médicaments", allergies: "Allergies", conditions: "Conditions", labs: "Résultats de laboratoire", history: "Visites et vaccins", emergency: "Urgence", sharing: "Partage", privacy: "Confidentialité et données", documents: "Documents", careteam: "Équipe de soins", reminders: "Rappels", travel: "Carte de voyage" },
     save: "Enregistrer", add: "Ajouter", cancel: "Annuler", delete: "Supprimer", print: "Imprimer / PDF", export: "Exporter JSON", import: "Importer JSON", reset: "Rétablir les données de démo",
     none: "Aucun enregistré", active: "Actif", stopped: "Arrêté", today: "Aujourd'hui",
     dashboardTitle: "Votre santé en un coup d'œil",
@@ -194,6 +206,17 @@ function demoData() {
       { id: uid(), date: "2020-04-01", vaccine: "Tetanus (Td)", dose: "Booster", lot: "" }
     ],
     shares: [],
+    documents: [
+      { id: uid(), title: "HbA1c lab report (demo)", type: "lab", date: "2026-01-08", fileName: "hba1c-2026-01.pdf", fileSize: 0, notes: "Metadata only in this prototype" }
+    ],
+    careTeam: [
+      { id: uid(), role: "pharmacist", name: "Your pharmacist (demo)", org: "Community pharmacy", phone: "+1 555-0111", notes: "Reviews medications" },
+      { id: uid(), role: "doctor", name: "Dr. Demo", org: "Family clinic", phone: "+1 555-0122", notes: "" }
+    ],
+    reminders: [
+      { id: uid(), title: "Metformin with breakfast", time: "08:00", medName: "Metformin", taken: [] },
+      { id: uid(), title: "Metformin with dinner", time: "18:00", medName: "Metformin", taken: [] }
+    ],
     consent: { emergency: true, research: false, marketing: false },
     pin: "",
     log: [{ t: new Date().toISOString(), msg: "Demo data loaded" }]
@@ -201,6 +224,7 @@ function demoData() {
 }
 
 let data = load();
+for (const k of ["documents", "careTeam", "reminders"]) if (!Array.isArray(data[k])) data[k] = [];
 let currentView = "dashboard";
 let currentLang = data.profile.language || "en";
 let locked = !!data.pin;
@@ -261,7 +285,7 @@ function sparkline(points, w = 320, h = 140) {
 }
 
 /* ================== NAVIGATION ================== */
-const VIEWS = ["dashboard","profile","medications","allergies","conditions","labs","history","emergency","sharing","privacy"];
+const VIEWS = ["dashboard","profile","medications","allergies","conditions","labs","history","documents","careteam","reminders","travel","emergency","sharing","privacy"];
 function buildNav() {
   const x = t();
   document.getElementById("nav").innerHTML = VIEWS.map(v =>
@@ -292,7 +316,8 @@ function render() {
   const fns = {
     dashboard: renderDashboard, profile: renderProfile, medications: renderMeds, allergies: renderAllergies,
     conditions: renderConds, labs: renderLabs, history: renderHistory, emergency: renderEmergency,
-    sharing: renderSharing, privacy: renderPrivacy
+    sharing: renderSharing, privacy: renderPrivacy,
+    documents: renderDocuments, careteam: renderCareTeam, reminders: renderReminders, travel: renderTravel
   };
   if (locked && !unlocked) { renderLock(); return; }
   fns[currentView]();
@@ -647,6 +672,141 @@ window.delItem = function(list, id, which) {
   data[list] = data[list].filter(i => i.id !== id);
   logEvent(`Deleted entry from ${list}`); save(); render();
 };
+
+/* ================== NEW TABS: DOCUMENTS, CARE TEAM, REMINDERS, TRAVEL ================== */
+const L = (en, fr) => (currentLang === "fr" ? fr : en);
+const ROLE_LABELS = { pharmacist: ["Pharmacist", "Pharmacien(ne)"], doctor: ["Family doctor", "Médecin de famille"], specialist: ["Specialist", "Spécialiste"], lab: ["Lab", "Laboratoire"], nurse: ["Nurse", "Infirmier(ère)"], other: ["Other", "Autre"] };
+const DOC_TYPES = { lab: ["Lab report", "Rapport de laboratoire"], prescription: ["Prescription", "Ordonnance"], discharge: ["Discharge summary", "Congé d'hôpital"], vaccine: ["Vaccine record", "Carnet de vaccination"], imaging: ["Imaging report", "Rapport d'imagerie"], other: ["Other", "Autre"] };
+
+function renderDocuments() {
+  const x = t();
+  const docs = [...data.documents].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  const rows = docs.map(d => `<tr>
+    <td>${esc(d.date)}</td><td><strong>${esc(d.title)}</strong><div class="muted">${esc(d.fileName)}</div></td>
+    <td>${esc(L(DOC_TYPES[d.type]?.[0], DOC_TYPES[d.type]?.[1]) || d.type)}</td><td>${esc(d.notes)}</td>
+    <td class="no-print"><button class="del" onclick="delItem('documents','${d.id}','documents')">${x.delete}</button></td></tr>`).join("")
+    || emptyRow(L("No documents yet.", "Aucun document pour l'instant."), 5);
+  const typeOpts = Object.entries(DOC_TYPES).map(([k, v]) => `<option value="${k}">${esc(L(v[0], v[1]))}</option>`).join("");
+  document.getElementById("view-documents").innerHTML = `
+    <div class="card"><h2>${L("Documents", "Documents")}</h2>
+      <p class="muted">${L("Keep a list of your records (labs, prescriptions, discharge summaries, vaccine cards). In this prototype only the document details are saved, not the file itself.", "Gardez la liste de vos dossiers (laboratoires, ordonnances, congés, carnets de vaccination). Dans ce prototype, seuls les détails sont enregistrés, pas le fichier.")}</p>
+      <table><thead><tr><th>${x.history.date}</th><th>${L("Title / file", "Titre / fichier")}</th><th>${L("Type", "Type")}</th><th>${x.meds.notes}</th><th class="no-print"></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="card no-print"><h2>${x.add}</h2>
+      <div class="row">
+        <div><label>${L("Title", "Titre")}</label><input id="d_title"></div>
+        <div><label>${x.history.date}</label><input id="d_date" type="date" value="${today()}"></div>
+        <div><label>${L("Type", "Type")}</label><select id="d_type">${typeOpts}</select></div>
+        <div><label>${L("File name", "Nom du fichier")}</label><input id="d_file" placeholder="report.pdf"></div>
+        <div><label>${x.meds.notes}</label><input id="d_notes"></div>
+      </div>
+      <p><button class="btn" onclick="addDoc()">${x.add}</button></p></div>`;
+}
+window.addDoc = function() {
+  const title = document.getElementById("d_title").value.trim();
+  if (!title) return;
+  data.documents.push({ id: uid(), title, type: document.getElementById("d_type").value, date: document.getElementById("d_date").value,
+    fileName: document.getElementById("d_file").value.trim(), fileSize: 0, notes: document.getElementById("d_notes").value });
+  logEvent(`Document added: ${title}`); save(); render();
+};
+
+function renderCareTeam() {
+  const x = t();
+  const cards = data.careTeam.map(c => `<div class="card">
+    <span class="badge sev-mild">${esc(L(ROLE_LABELS[c.role]?.[0], ROLE_LABELS[c.role]?.[1]) || c.role)}</span>
+    <h2 style="margin-top:8px">${esc(c.name)}</h2>
+    <div class="muted">${esc(c.org)}</div>
+    <div>${L("Phone", "Téléphone")}: <a href="tel:${esc(c.phone)}">${esc(c.phone)}</a></div>
+    ${c.notes ? `<div class="muted">${esc(c.notes)}</div>` : ""}
+    <div class="no-print" style="margin-top:8px"><button class="del" onclick="delItem('careTeam','${c.id}','careteam')">${x.delete}</button></div>
+  </div>`).join("") || `<div class="card empty">${L("No care team members yet.", "Aucun membre de l'équipe pour l'instant.")}</div>`;
+  const roleOpts = Object.entries(ROLE_LABELS).map(([k, v]) => `<option value="${k}">${esc(L(v[0], v[1]))}</option>`).join("");
+  document.getElementById("view-careteam").innerHTML = `
+    <h2 style="margin-top:0">${L("Care Team", "Équipe de soins")}</h2>
+    <div class="grid">${cards}</div>
+    <div class="card no-print"><h2>${x.add}</h2>
+      <div class="row">
+        <div><label>${L("Role", "Rôle")}</label><select id="ct_role">${roleOpts}</select></div>
+        <div><label>${L("Name", "Nom")}</label><input id="ct_name"></div>
+        <div><label>${L("Organization", "Organisation")}</label><input id="ct_org"></div>
+        <div><label>${L("Phone", "Téléphone")}</label><input id="ct_phone"></div>
+        <div><label>${x.meds.notes}</label><input id="ct_notes"></div>
+      </div>
+      <p><button class="btn" onclick="addCareMember()">${x.add}</button></p></div>`;
+}
+window.addCareMember = function() {
+  const name = document.getElementById("ct_name").value.trim();
+  if (!name) return;
+  data.careTeam.push({ id: uid(), role: document.getElementById("ct_role").value, name, org: document.getElementById("ct_org").value,
+    phone: document.getElementById("ct_phone").value, notes: document.getElementById("ct_notes").value });
+  logEvent(`Care team member added: ${name}`); save(); render();
+};
+
+function renderReminders() {
+  const x = t();
+  const todayStr = today();
+  const rows = [...data.reminders].sort((a, b) => a.time.localeCompare(b.time)).map(r => {
+    const done = r.taken.includes(todayStr);
+    return `<tr>
+      <td>${esc(r.time)}</td><td><strong>${esc(r.title)}</strong><div class="muted">${esc(r.medName)}</div></td>
+      <td>${done ? `<span class="badge flag-normal">${L("Taken today", "Pris aujourd'hui")}</span>` : `<span class="badge flag-low">${L("Due", "À prendre")}</span>`}</td>
+      <td class="no-print">
+        <button class="btn ghost" onclick="toggleTaken('${r.id}')">${done ? L("Undo", "Annuler") : L("Mark taken", "Marquer pris")}</button>
+        <button class="del" onclick="delItem('reminders','${r.id}','reminders')">${x.delete}</button></td></tr>`;
+  }).join("") || emptyRow(L("No reminders yet.", "Aucun rappel pour l'instant."), 4);
+  const medOpts = data.medications.filter(m => m.status === "active").map(m => `<option>${esc(m.name)}</option>`).join("");
+  document.getElementById("view-reminders").innerHTML = `
+    <div class="card"><h2>${L("Medication reminders", "Rappels de médicaments")}</h2>
+      <p class="muted">${L("Reminders are shown here only. Phone notifications are not included in this prototype.", "Les rappels s'affichent seulement ici. Les notifications sur téléphone ne sont pas incluses dans ce prototype.")}</p>
+      <table><thead><tr><th>${L("Time", "Heure")}</th><th>${L("Reminder", "Rappel")}</th><th>${L("Status", "Statut")}</th><th class="no-print"></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="card no-print"><h2>${x.add}</h2>
+      <div class="row">
+        <div><label>${L("Title", "Titre")}</label><input id="r_title"></div>
+        <div><label>${L("Time", "Heure")}</label><input id="r_time" type="time" value="08:00"></div>
+        <div><label>${x.meds.name}</label><select id="r_med"><option value="">-</option>${medOpts}</select></div>
+      </div>
+      <p><button class="btn" onclick="addReminder()">${x.add}</button></p></div>`;
+}
+window.toggleTaken = function(id) {
+  const r = data.reminders.find(i => i.id === id);
+  const d = today();
+  r.taken = r.taken.includes(d) ? r.taken.filter(x => x !== d) : [...r.taken, d];
+  logEvent(`Reminder "${r.title}" ${r.taken.includes(d) ? "marked taken" : "unmarked"}`); save(); render();
+};
+window.addReminder = function() {
+  const title = document.getElementById("r_title").value.trim();
+  if (!title) return;
+  data.reminders.push({ id: uid(), title, time: document.getElementById("r_time").value || "08:00", medName: document.getElementById("r_med").value, taken: [] });
+  logEvent(`Reminder added: ${title}`); save(); render();
+};
+
+function renderTravel() {
+  const x = t();
+  const lang = window.travelLang || currentLang;
+  const meds = data.medications.filter(m => m.status === "active");
+  const medList = meds.map(m => `<li>${esc(m.name)} ${esc(m.dose)}${m.din ? " (DIN/NPN " + esc(m.din) + ")" : ""}</li>`).join("") || `<li>${L("None recorded", "Aucun")}</li>`;
+  const allergyList = data.allergies.map(a => `<li>${esc(a.substance)}: ${esc(a.reaction)}</li>`).join("") || `<li>${L("None recorded", "Aucune")}</li>`;
+  const allergyIntro = data.allergies.length
+    ? (lang === "fr" ? "Je suis allergique à: " : "I am allergic to: ") + data.allergies.map(a => a.substance).join(", ") + "."
+    : (lang === "fr" ? "Je n'ai pas d'allergie connue." : "I have no known allergies.");
+  const medIntro = lang === "fr" ? "Mes médicaments actuels sont les suivants:" : "My current medications are:";
+  document.getElementById("view-travel").innerHTML = `
+    <div class="card"><h2>${L("Travel Card", "Carte de voyage")}</h2>
+      <p class="muted">${L("A one-page summary to show at borders, pharmacies or hospitals abroad. Medication names are shown as written on your record; translate or confirm with a pharmacist before travel.", "Un résumé d'une page à montrer aux frontières, en pharmacie ou à l'hôpital à l'étranger. Confirmez les traductions avec un pharmacien avant le départ.")}</p>
+      <label>${L("Card language", "Langue de la carte")}</label>
+      <select onchange="window.travelLang=this.value; renderTravel()" style="width:auto">
+        <option value="en" ${lang==="en"?"selected":""}>English</option><option value="fr" ${lang==="fr"?"selected":""}>Français</option>
+      </select>
+      <button class="btn no-print" style="margin-left:8px" onclick="window.print()">${x.print}</button>
+    </div>
+    <div class="card emergency">
+      <h2>${lang === "fr" ? "Carte de santé de voyage" : "Travel Health Card"}</h2>
+      <p><strong>${esc(data.profile.name)}</strong> · ${age(data.profile.dob)} · ${esc(data.profile.sex)} · ${lang === "fr" ? "Groupe sanguin" : "Blood type"}: ${esc(data.profile.bloodType)}</p>
+      <p>${esc(allergyIntro)}</p>
+      <h3>${lang === "fr" ? "Allergies" : "Allergies"}</h3><ul>${allergyList}</ul>
+      <p>${esc(medIntro)}</p><ul>${medList}</ul>
+      <p class="muted">${lang === "fr" ? "Contact d'urgence" : "Emergency contact"}: ${esc(data.profile.phone)} · ${lang === "fr" ? "Mis à jour" : "Updated"}: ${today()}</p>
+    </div>`;
+}
 
 /* ================== INIT ================== */
 document.getElementById("langSelect").value = currentLang;
