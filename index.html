@@ -89,7 +89,7 @@
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Quicksand:wght@400;500;600;700&display=swap&family=Noto+Sans+SC:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   /* ===== Pastel glass / 3D futuristic theme (overrides above) ===== */
   :root {
@@ -227,6 +227,14 @@
   .day .cell.am { color: #9a87f0; } .day .cell.pm { color: #e08bb8; }
   button.btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
 
+  /* ===== Languages: scripts and fonts ===== */
+  :lang(zh) body, :lang(hi) body, :lang(ar) body, :lang(fa) body { font-family: "Noto Sans SC", "Noto Sans Devanagari", "Noto Sans Arabic", "Vazirmatn", "Segoe UI", Tahoma, sans-serif; }
+  :lang(zh) h1, :lang(zh) h2, :lang(zh) h3, :lang(hi) h1, :lang(hi) h2, :lang(hi) h3,
+  :lang(ar) h1, :lang(ar) h2, :lang(ar) h3, :lang(fa) h1, :lang(fa) h2, :lang(fa) h3 { font-family: inherit; font-weight: 700; }
+  :lang(zh) .stat, :lang(hi) .stat, :lang(ar) .stat, :lang(fa) .stat { font-family: inherit; }
+  html[dir="rtl"] nav button { font-family: inherit; }
+  html[dir="rtl"] .card h2, html[dir="rtl"] h2 { text-align: right; }
+
   /* ===== Modal & toasts ===== */
   .modal { position: fixed; inset: 0; z-index: 50; background: rgba(59,54,86,.35); backdrop-filter: blur(6px); display: grid; place-items: center; padding: 20px; }
   .modal-box { width: min(900px, 100%); height: min(90vh, 1000px); display: flex; flex-direction: column; background: rgba(255,255,255,.85); backdrop-filter: blur(20px); border: 1px solid #fff; border-radius: 24px; box-shadow: 0 30px 80px rgba(59,54,86,.3); overflow: hidden; }
@@ -353,6 +361,46 @@
 <script>
 /* ================== TRANSLATIONS ================== */
 const T = {
+  zh: {
+    appTitle: "健康护照", banner: "原型版本，请勿输入真实患者数据。数据仅保存在此浏览器中。不能替代临床护理；请与药剂师、医生或原始记录核对。",
+    nav: { dashboard: "总览", foryou: "为您推荐 ✨", profile: "个人资料", medications: "药物", allergies: "过敏", conditions: "病史", labs: "化验结果", history: "就诊与疫苗", documents: "文件", careteam: "医疗团队", reminders: "提醒", travel: "旅行卡", emergency: "紧急情况", sharing: "分享与导出", privacy: "隐私与数据" },
+    save: "保存", add: "添加", cancel: "取消", delete: "删除", print: "打印 / 保存 PDF", export: "导出 JSON", import: "导入 JSON", reset: "恢复演示数据",
+    none: "未记录", active: "使用中", stopped: "已停止", today: "今天", dashboardTitle: "健康一览", lock: "锁定",
+    locked: "此护照已锁定。请输入 PIN 查看。", recentLabs: "近期化验结果", upcoming: "最近疫苗",
+    stats: { meds: "在用药物", allergies: "过敏", labs: "化验结果", visits: "就诊" }
+  },
+  hi: {
+    appTitle: "हेल्थ पासपोर्ट", banner: "यह प्रोटोटाइप है, इसमें वास्तविक मरीज़ का डेटा न डालें। डेटा केवल इस ब्राउज़र में सहेजा जाता है। यह चिकित्सीय सलाह का विकल्प नहीं है; अपने फ़ार्मासिस्ट, डॉक्टर या मूल रिकॉर्ड से जाँच करें।",
+    nav: { dashboard: "डैशबोर्ड", foryou: "आपके लिए ✨", profile: "प्रोफ़ाइल", medications: "दवाइयाँ", allergies: "एलर्जी", conditions: "बीमारियाँ", labs: "लैब रिज़ल्ट", history: "विज़िट और टीके", documents: "दस्तावेज़", careteam: "देखभाल टीम", reminders: "रिमाइंडर", travel: "यात्रा कार्ड", emergency: "आपातकाल", sharing: "साझा करें और निर्यात", privacy: "गोपनीयता और डेटा" },
+    save: "सहेजें", add: "जोड़ें", cancel: "रद्द करें", delete: "हटाएँ", print: "प्रिंट / PDF सहेजें", export: "JSON निर्यात", import: "JSON आयात", reset: "डेमो डेटा पर लौटें",
+    none: "कोई दर्ज नहीं", active: "सक्रिय", stopped: "बंद", today: "आज", dashboardTitle: "आपके स्वास्थ्य पर एक नज़र", lock: "लॉक करें",
+    locked: "यह पासपोर्ट लॉक है। देखने के लिए PIN दर्ज करें।", recentLabs: "हाल के लैब परिणाम", upcoming: "अंतिम टीके",
+    stats: { meds: "सक्रिय दवाइयाँ", allergies: "एलर्जी", labs: "लैब परिणाम", visits: "विज़िट" }
+  },
+  es: {
+    appTitle: "Pasaporte de Salud", banner: "PROTOTIPO: no use datos reales de pacientes. Se guarda solo en este navegador. No sustituye la atención clínica; verifique con su farmacéutico, médico o el registro original.",
+    nav: { dashboard: "Panel", foryou: "Para ti ✨", profile: "Perfil", medications: "Medicamentos", allergies: "Alergias", conditions: "Condiciones", labs: "Resultados de laboratorio", history: "Visitas y vacunas", documents: "Documentos", careteam: "Equipo de atención", reminders: "Recordatorios", travel: "Tarjeta de viaje", emergency: "Emergencia", sharing: "Compartir y exportar", privacy: "Privacidad y datos" },
+    save: "Guardar", add: "Añadir", cancel: "Cancelar", delete: "Eliminar", print: "Imprimir / Guardar PDF", export: "Exportar JSON", import: "Importar JSON", reset: "Restaurar datos de demostración",
+    none: "Ninguno registrado", active: "Activo", stopped: "Suspendido", today: "Hoy", dashboardTitle: "Su salud de un vistazo", lock: "Bloquear",
+    locked: "Este pasaporte está bloqueado. Introduzca su PIN para verlo.", recentLabs: "Resultados recientes", upcoming: "Últimas vacunas",
+    stats: { meds: "Medicamentos activos", allergies: "Alergias", labs: "Resultados de laboratorio", visits: "Visitas" }
+  },
+  ar: {
+    appTitle: "جواز الصحة", banner: "نموذج أولي: لا تُدخل بيانات مرضى حقيقية. تُحفظ البيانات في هذا المتصفح فقط. لا تُغني عن الرعاية الطبية؛ تحقق مع الصيدلي أو الطبيب أو السجل الأصلي.",
+    nav: { dashboard: "لوحة التحكم", foryou: "لك ✨", profile: "الملف الشخصي", medications: "الأدوية", allergies: "الحساسية", conditions: "الحالات الصحية", labs: "نتائج التحاليل", history: "الزيارات واللقاحات", documents: "المستندات", careteam: "فريق الرعاية", reminders: "التذكيرات", travel: "بطاقة السفر", emergency: "الطوارئ", sharing: "المشاركة والتصدير", privacy: "الخصوصية والبيانات" },
+    save: "حفظ", add: "إضافة", cancel: "إلغاء", delete: "حذف", print: "طباعة / حفظ PDF", export: "تصدير JSON", import: "استيراد JSON", reset: "استعادة بيانات العرض",
+    none: "لا يوجد", active: "نشط", stopped: "متوقف", today: "اليوم", dashboardTitle: "صحتك في لمحة", lock: "قفل",
+    locked: "هذا الجواز مقفل. أدخل رمز PIN للعرض.", recentLabs: "أحدث نتائج التحاليل", upcoming: "آخر اللقاحات",
+    stats: { meds: "الأدوية النشطة", allergies: "الحساسية", labs: "نتائج التحاليل", visits: "الزيارات" }
+  },
+  fa: {
+    appTitle: "گذرنامه سلامت", banner: "نمونه آزمایشی است؛ اطلاعات واقعی بیماران را وارد نکنید. داده‌ها فقط در همین مرورگر ذخیره می‌شوند. جایگزین مراقبت پزشکی نیست؛ با داروساز، پزشک یا پرونده اصلی تأیید کنید.",
+    nav: { dashboard: "داشبورد", foryou: "برای شما ✨", profile: "پروفایل", medications: "داروها", allergies: "حساسیت‌ها", conditions: "بیماری‌ها", labs: "نتایج آزمایش", history: "ویزیت‌ها و واکسن‌ها", documents: "اسناد", careteam: "تیم درمان", reminders: "یادآورها", travel: "کارت سفر", emergency: "اورژانس", sharing: "اشتراک و خروجی", privacy: "حریم خصوصی و داده‌ها" },
+    save: "ذخیره", add: "افزودن", cancel: "لغو", delete: "حذف", print: "چاپ / ذخیره PDF", export: "خروجی JSON", import: "ورودی JSON", reset: "بازگردانی داده‌های نمونه",
+    none: "ثبت نشده", active: "فعال", stopped: "متوقف", today: "امروز", dashboardTitle: "سلامت شما در یک نگاه", lock: "قفل",
+    locked: "این گذرنامه قفل است. برای مشاهده PIN را وارد کنید.", recentLabs: "آخرین نتایج آزمایش", upcoming: "آخرین واکسن‌ها",
+    stats: { meds: "داروهای فعال", allergies: "حساسیت‌ها", labs: "نتایج آزمایش", visits: "ویزیت‌ها" }
+  },
   en: {
     appTitle: "HealthPassport",
     banner: "PROTOTYPE, NOT FOR REAL PATIENT DATA. Stored only in this browser. Not a substitute for clinical care; verify with your pharmacist, doctor or the original record.",
@@ -480,7 +528,7 @@ function save() {
   catch (e) { console.warn("Storage unavailable; changes kept for this visit only."); }
 }
 function logEvent(msg) { data.log.unshift({ t: new Date().toISOString(), msg }); data.log = data.log.slice(0, 200); save(); }
-const t = () => T[currentLang];
+const t = () => mergeDeep(T.en, T[currentLang] || {});
 
 /* ================== HELPERS ================== */
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
@@ -545,6 +593,7 @@ function show(v) {
 /* ================== RENDERERS ================== */
 function renderAll() {
   const x = t();
+  applyDir();
   document.getElementById("appTitle").textContent = x.appTitle;
   document.title = x.appTitle + " (Prototype)";
   document.getElementById("bannerText").textContent = x.banner;
@@ -622,7 +671,7 @@ function renderProfile() {
           <label>${x.profile.sex}</label><select id="p_sex"><option value="F" ${p.sex==="F"?"selected":""}>F</option><option value="M" ${p.sex==="M"?"selected":""}>M</option><option value="X" ${p.sex==="X"?"selected":""}>X</option></select></div>
         <div><label>${x.profile.bloodType}</label><select id="p_bloodType">${["A+","A-","B+","B-","AB+","AB-","O+","O-","Unknown"].map(b=>`<option ${p.bloodType===b?"selected":""}>${b}</option>`).join("")}</select>
           ${field("province", x.profile.province)}${field("phone", x.profile.phone)}</div>
-        <div><label>${x.profile.language}</label><select id="p_language"><option value="en" ${p.language==="en"?"selected":""}>English</option><option value="fr" ${p.language==="fr"?"selected":""}>Français</option></select>
+        <div><label>${x.profile.language}</label><select id="p_language">${langOptions(p.language)}</select>
           ${field("healthCard", x.profile.healthCard)}</div>
         <div>${field("weight", x.profile.weight, "number")}${field("height", x.profile.height, "number")}</div>
       </div>
@@ -639,7 +688,8 @@ window.saveProfile = function() {
   data.profile.weight = Number(document.getElementById("p_weight").value) || null;
   data.profile.height = Number(document.getElementById("p_height").value) || null;
   currentLang = data.profile.language;
-  document.getElementById("langSelect").value = currentLang;
+  document.getElementById("langSelect").innerHTML = langOptions(currentLang);
+document.getElementById("langSelect").value = currentLang;
   logEvent("Profile updated");
   save(); renderAll(); alert(t().profile.saved);
 };
@@ -927,7 +977,7 @@ window.delItem = function(list, id, which) {
 };
 
 /* ================== NEW TABS: DOCUMENTS, CARE TEAM, REMINDERS, TRAVEL ================== */
-const L = (en, fr) => (currentLang === "fr" ? fr : en);
+const L = (en, fr) => { if (currentLang === "fr") return fr; const tr = I18N_EXTRA[currentLang]; return (tr && tr[en]) || en; };
 const ROLE_LABELS = { pharmacist: ["Pharmacist", "Pharmacien(ne)"], doctor: ["Family doctor", "Médecin de famille"], specialist: ["Specialist", "Spécialiste"], lab: ["Lab", "Laboratoire"], nurse: ["Nurse", "Infirmier(ère)"], other: ["Other", "Autre"] };
 const DOC_TYPES = { lab: ["Lab report", "Rapport de laboratoire"], prescription: ["Prescription", "Ordonnance"], discharge: ["Discharge summary", "Congé d'hôpital"], vaccine: ["Vaccine record", "Carnet de vaccination"], imaging: ["Imaging report", "Rapport d'imagerie"], other: ["Other", "Autre"] };
 
@@ -1712,6 +1762,17 @@ window.sendPack = function() {
   toast(L(`Request sent to ${pk.partner} (simulated). Checkout happens on their site.`, `Demande envoyée à ${pk.partner} (simulée).`));
 };
 
+/* ================== LANGUAGES ================== */
+const LANGS = [["en", "English"], ["zh", "中文"], ["hi", "हिन्दी"], ["es", "Español"], ["ar", "العربية"], ["fa", "فارسی"], ["fr", "Français"]];
+const I18N_EXTRA = {}; // English text -> translated text, for detailed strings added later
+function langOptions(sel) { return LANGS.map(([c, n]) => `<option value="${c}" ${c === sel ? "selected" : ""}>${n}</option>`).join(""); }
+function applyDir() { document.documentElement.lang = currentLang; document.documentElement.dir = ["ar", "fa"].includes(currentLang) ? "rtl" : "ltr"; }
+function mergeDeep(a, b) {
+  const o = { ...a };
+  for (const k in b) o[k] = (b[k] && typeof b[k] === "object" && !Array.isArray(b[k]) && a[k] && typeof a[k] === "object") ? mergeDeep(a[k], b[k]) : b[k];
+  return o;
+}
+
 /* ================== INIT ================== */
 document.getElementById("globalSearch").addEventListener("input", e => {
   const v = e.target.value.trim();
@@ -1719,6 +1780,7 @@ document.getElementById("globalSearch").addEventListener("input", e => {
   else if (currentView === "search") show("dashboard");
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closePreview(); });
+document.getElementById("langSelect").innerHTML = langOptions(currentLang);
 document.getElementById("langSelect").value = currentLang;
 document.getElementById("langSelect").onchange = e => {
   currentLang = e.target.value; data.profile.language = currentLang; save(); renderAll();
