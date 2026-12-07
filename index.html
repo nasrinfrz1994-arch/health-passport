@@ -87,8 +87,128 @@
     main { margin: 0; max-width: none; padding: 0; }
   }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ===== Pastel glass / 3D futuristic theme (overrides above) ===== */
+  :root {
+    --ink: #3b3656; --ink-2: #5b5579; --muted: #8a85a2;
+    --brand: #7b6ad6; --brand-2: #a08ff2; --accent: #ee9cc8; --accent-soft: #fdeef6; --aqua: #8fd8e0; --sky: #9cc7f2;
+    --bg: #f5f2fb; --card: rgba(255,255,255,.58); --line: rgba(255,255,255,.75); --line-2: #e3dcf3;
+    --danger: #c2456b; --danger-soft: #fde6ee; --warn: #b07425; --warn-soft: #fdf2e1;
+    --ok: #3a937e; --ok-soft: #e2f6f0; --info: #4a82c2; --info-soft: #e6f0fc;
+    --radius: 24px;
+    --shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 10px 30px rgba(123,106,214,.12), 0 2px 6px rgba(123,106,214,.06);
+    --iri: linear-gradient(120deg, #b8a9ff 0%, #f6a8d3 35%, #a6e3ea 70%, #a9c9ff 100%);
+    --script: "Dancing Script", "Segoe Script", "Brush Script MT", cursive;
+    --sans: "Quicksand", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    --serif: var(--script);
+  }
+  body {
+    font-family: var(--sans); color: var(--ink); font-weight: 500;
+    background:
+      radial-gradient(900px 600px at 0% 0%, rgba(246,168,211,.45), transparent 60%),
+      radial-gradient(800px 600px at 100% 15%, rgba(166,227,234,.55), transparent 60%),
+      radial-gradient(900px 700px at 50% 110%, rgba(184,169,255,.45), transparent 60%),
+      linear-gradient(180deg, #faf7fe 0%, #f1eefb 100%);
+    background-attachment: fixed; min-height: 100vh;
+  }
+  h1, h2, h3 { font-family: var(--script); font-weight: 700; letter-spacing: 0; color: var(--ink); }
+
+  header { background: rgba(255,255,255,.45); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); color: var(--ink); padding: 16px 32px; border-bottom: 1px solid rgba(255,255,255,.8); box-shadow: 0 8px 30px rgba(123,106,214,.10); position: relative; }
+  header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--iri); opacity: .8; }
+  header h1 { font-size: 38px; line-height: 1.1; color: transparent; background: linear-gradient(100deg, #6a58cf, #c0549a 55%, #3d97ad); -webkit-background-clip: text; background-clip: text; }
+  header h1::before { content: ""; width: 34px; height: 16px; border-radius: 999px; background: linear-gradient(90deg, #c9bcff 50%, #f7b6d8 50%); box-shadow: inset 0 3px 4px rgba(255,255,255,.9), inset 0 -3px 5px rgba(123,106,214,.35), 0 4px 10px rgba(123,106,214,.3); transform: rotate(-25deg); }
+
+  .banner { background: rgba(253,242,225,.7); backdrop-filter: blur(10px); color: var(--warn); border-bottom: 1px solid rgba(255,255,255,.7); text-align: center; font-size: 12.5px; }
+
+  nav { background: rgba(255,255,255,.4); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%); border-bottom: 1px solid rgba(255,255,255,.7); padding: 10px 20px; gap: 6px; }
+  nav button { border: 1px solid transparent; border-radius: 999px; padding: 8px 16px; color: var(--ink-2); font-weight: 600; font-size: 13.5px; transition: all .25s; }
+  nav button:hover { background: rgba(255,255,255,.7); color: var(--brand); border-color: rgba(255,255,255,.9); }
+  nav button.active { color: #fff; border-color: transparent; background: linear-gradient(120deg, #9a87f0, #e79bc8); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 6px 16px rgba(155,135,240,.35); }
+
+  main { position: relative; z-index: 1; }
+  main > section > h2:first-child { font-size: 40px; }
+
+  .card { background: var(--card); backdrop-filter: blur(22px) saturate(170%); -webkit-backdrop-filter: blur(22px) saturate(170%); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); position: relative; overflow: hidden; }
+  .card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(135deg, rgba(255,255,255,.65) 0%, rgba(255,255,255,0) 45%); }
+  .card > * { position: relative; }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 16px 40px rgba(123,106,214,.18); }
+  .card h2 { font-size: 28px; margin-bottom: 12px; color: #5a4bb8; }
+  .card h3 { font-size: 22px; color: #7a5aa8; }
+
+  th { color: var(--brand); font-family: var(--sans); font-weight: 700; }
+  th, td { border-bottom: 1px solid rgba(123,106,214,.12); }
+  tbody tr:hover td { background: rgba(255,255,255,.55); }
+
+  button.btn { border: none; border-radius: 999px; padding: 10px 22px; font-weight: 700; letter-spacing: .01em; color: #fff;
+    background: linear-gradient(120deg, #8f7cec 0%, #c792e6 50%, #ef9dc6 100%);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.5), inset 0 -3px 6px rgba(90,60,170,.25), 0 8px 18px rgba(143,124,236,.35); position: relative; }
+  button.btn:hover { background: linear-gradient(120deg, #7f6be3 0%, #ba84dd 50%, #e88dbb 100%); box-shadow: inset 0 2px 0 rgba(255,255,255,.55), inset 0 -3px 6px rgba(90,60,170,.3), 0 12px 24px rgba(143,124,236,.45); transform: translateY(-1px); }
+  button.ghost { background: rgba(255,255,255,.7); color: var(--brand); border: 1px solid rgba(123,106,214,.25); box-shadow: inset 0 1px 0 #fff, 0 4px 10px rgba(123,106,214,.12); }
+  button.ghost:hover { background: #fff; color: #5a4bb8; border-color: var(--brand-2); }
+  button.del:hover { background: var(--danger-soft); }
+  :focus-visible { outline: 2px solid var(--brand-2); outline-offset: 2px; }
+
+  input, select, textarea { background: rgba(255,255,255,.75); border: 1px solid rgba(123,106,214,.2); border-radius: 14px; box-shadow: inset 0 1px 3px rgba(123,106,214,.08); font-weight: 500; }
+  input:focus, select:focus, textarea:focus { border-color: var(--brand-2); box-shadow: 0 0 0 4px rgba(160,143,242,.2); background: #fff; }
+  label { color: var(--ink-2); font-weight: 600; }
+
+  .badge { box-shadow: inset 0 1px 0 rgba(255,255,255,.8); border: 1px solid rgba(255,255,255,.8); }
+  .stat { font-family: var(--sans); font-weight: 700; font-size: 40px; color: transparent; background: linear-gradient(100deg, #6a58cf, #c0549a); -webkit-background-clip: text; background-clip: text; }
+
+  .emergency { background: linear-gradient(160deg, rgba(255,240,246,.8), rgba(255,255,255,.6)); border: 1px solid rgba(232,140,175,.55); box-shadow: 0 0 0 5px rgba(253,214,228,.5), var(--shadow); }
+  .emergency h2 { color: var(--danger); }
+
+  .lang-switch select { background: rgba(255,255,255,.7); color: var(--ink); border: 1px solid rgba(123,106,214,.25); border-radius: 999px; padding: 7px 14px; }
+  .share-link { background: rgba(253,238,246,.7); }
+  a { color: var(--brand); }
+
+  /* ===== Floating 3D glass decor ===== */
+  .decor { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .orb { position: absolute; border-radius: 50%;
+    background: radial-gradient(circle at 30% 28%, rgba(255,255,255,.95) 0 8%, rgba(255,255,255,.35) 18%, rgba(255,255,255,0) 40%),
+                radial-gradient(circle at 70% 75%, rgba(246,168,211,.55), transparent 55%),
+                radial-gradient(circle at 25% 80%, rgba(166,227,234,.6), transparent 55%),
+                rgba(200,186,255,.18);
+    border: 1px solid rgba(255,255,255,.7);
+    box-shadow: inset 0 -10px 30px rgba(123,106,214,.18), inset 0 6px 14px rgba(255,255,255,.6), 0 20px 40px rgba(123,106,214,.12);
+    backdrop-filter: blur(3px); animation: float 14s ease-in-out infinite; }
+  .capsule { position: absolute; width: 140px; height: 56px; border-radius: 999px;
+    background: linear-gradient(90deg, rgba(185,166,255,.75) 0 50%, rgba(247,176,214,.75) 50% 100%);
+    box-shadow: inset 0 8px 10px rgba(255,255,255,.75), inset 0 -10px 14px rgba(90,60,170,.25), 0 24px 40px rgba(123,106,214,.18);
+    border: 1px solid rgba(255,255,255,.7); animation: float 18s ease-in-out infinite; }
+  .capsule::after { content: ""; position: absolute; left: 14%; right: 14%; top: 18%; height: 14%; border-radius: 999px; background: rgba(255,255,255,.75); filter: blur(1px); }
+  .capsule.aqua { background: linear-gradient(90deg, rgba(160,222,232,.8) 0 50%, rgba(170,200,255,.8) 50% 100%); }
+  .o1 { width: 220px; height: 220px; top: 8%; left: -60px; animation-delay: -2s; }
+  .o2 { width: 120px; height: 120px; top: 55%; right: 4%; animation-delay: -6s; }
+  .o3 { width: 70px; height: 70px; top: 22%; right: 18%; animation-delay: -9s; }
+  .o4 { width: 160px; height: 160px; bottom: -40px; left: 20%; animation-delay: -4s; }
+  .o5 { width: 40px; height: 40px; top: 70%; left: 8%; animation-delay: -11s; }
+  .c1 { top: 14%; right: -30px; transform: rotate(-30deg); animation-name: float-rot; }
+  .c2 { bottom: 12%; right: 22%; width: 100px; height: 40px; transform: rotate(25deg); animation-name: float-rot2; animation-delay: -7s; }
+  .c3 { top: 42%; left: 2%; width: 90px; height: 36px; transform: rotate(60deg); animation-name: float-rot3; animation-delay: -3s; }
+  @keyframes float { 0%,100% { translate: 0 0; } 50% { translate: 0 -24px; } }
+  @keyframes float-rot { 0%,100% { transform: rotate(-30deg) translateY(0); } 50% { transform: rotate(-22deg) translateY(-22px); } }
+  @keyframes float-rot2 { 0%,100% { transform: rotate(25deg) translateY(0); } 50% { transform: rotate(33deg) translateY(-18px); } }
+  @keyframes float-rot3 { 0%,100% { transform: rotate(60deg) translateY(0); } 50% { transform: rotate(52deg) translateY(-16px); } }
+  @media (prefers-reduced-motion: reduce) { .orb, .capsule { animation: none; } .card:hover, button.btn:hover { transform: none; } }
+  @media (max-width: 640px) { header h1 { font-size: 30px; } .c1, .o1 { opacity: .5; } main > section > h2:first-child { font-size: 32px; } }
+  @media print {
+    .decor { display: none !important; }
+    body { background: #fff !important; }
+    .card { background: #fff !important; backdrop-filter: none !important; }
+    .card::before { display: none; }
+    .card h2, h1, h2, h3 { color: #000 !important; }
+  }
+</style>
 </head>
 <body>
+<div class="decor" aria-hidden="true">
+  <span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span><span class="orb o4"></span><span class="orb o5"></span>
+  <span class="capsule c1"></span><span class="capsule aqua c2"></span><span class="capsule c3"></span>
+</div>
 
 <header>
   <h1 id="appTitle">HealthPassport</h1>
@@ -268,10 +388,13 @@ function load() {
     if (raw) return JSON.parse(raw);
   } catch (e) {}
   const d = demoData();
-  localStorage.setItem(STORE_KEY, JSON.stringify(d));
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(d)); } catch (e) {}
   return d;
 }
-function save() { localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
+  catch (e) { console.warn("Storage unavailable; changes kept for this visit only."); }
+}
 function logEvent(msg) { data.log.unshift({ t: new Date().toISOString(), msg }); data.log = data.log.slice(0, 200); save(); }
 const t = () => T[currentLang];
 
@@ -311,9 +434,9 @@ function sparkline(points, w = 320, h = 140) {
   const x = i => 30 + (i * (w - 50)) / (points.length - 1);
   const y = v => h - 20 - ((v - min) / (max - min)) * (h - 40);
   const path = points.map((p, i) => `${i ? "L" : "M"}${x(i)},${y(p.value)}`).join(" ");
-  const dots = points.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.value)}" r="4" fill="#0f766e"><title>${esc(p.date)}: ${p.value}</title></circle>`).join("");
-  const band = `<rect x="30" y="${y(points[points.length-1].high)}" width="${w-50}" height="${y(points[points.length-1].low) - y(points[points.length-1].high)}" fill="#dcfce7" opacity="0.6"/>`;
-  return `<svg class="chart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${band}<path d="${path}" fill="none" stroke="#0f766e" stroke-width="2"/>${dots}</svg>`;
+  const dots = points.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.value)}" r="5" fill="#e79bc8" stroke="#fff" stroke-width="2"><title>${esc(p.date)}: ${p.value}</title></circle>`).join("");
+  const band = `<rect x="30" y="${y(points[points.length-1].high)}" width="${w-50}" height="${y(points[points.length-1].low) - y(points[points.length-1].high)}" fill="#e9e3ff" opacity="0.7"/>`;
+  return `<svg class="chart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${band}<path d="${path}" fill="none" stroke="#8f7cec" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${dots}</svg>`;
 }
 
 /* ================== NAVIGATION ================== */
@@ -694,7 +817,8 @@ window.resetDemo = function() {
 };
 window.deleteAll = function() {
   if (!confirm(t().privacy.deleteConfirm)) return;
-  localStorage.removeItem(STORE_KEY); data = demoData(); data.pin = ""; data.log = []; save();
+  try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+  data = demoData(); data.pin = ""; data.log = []; save();
   unlocked = true; locked = false; renderAll(); alert(t().privacy.deleteDone);
 };
 window.delItem = function(list, id, which) {
