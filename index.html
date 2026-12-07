@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HealthPassport (Prototype)</title>
+<style>
+  :root {
+    --primary: #0f766e; --primary-d: #115e59; --bg: #f4f7f7; --card: #ffffff;
+    --text: #1f2937; --muted: #6b7280; --danger: #b91c1c; --warn: #b45309; --ok: #15803d; --border: #e5e7eb;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  header { background: var(--primary); color: #fff; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  header h1 { font-size: 20px; margin: 0; }
+  .banner { background: #fef3c7; color: #78350f; padding: 8px 20px; font-size: 13px; border-bottom: 1px solid #fcd34d; }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; background: #fff; border-bottom: 1px solid var(--border); padding: 0 12px; position: sticky; top: 0; z-index: 5; }
+  nav button { background: none; border: none; padding: 12px 14px; cursor: pointer; color: var(--muted); font-size: 14px; border-bottom: 3px solid transparent; }
+  nav button.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+  main { max-width: 1000px; margin: 20px auto; padding: 0 16px 60px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 12px; font-size: 17px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+  button.btn { background: var(--primary); color: #fff; border: none; border-radius: 8px; padding: 8px 14px; cursor: pointer; font-size: 14px; }
+  button.btn:hover { background: var(--primary-d); }
+  button.ghost { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+  button.del { background: none; border: none; color: var(--danger); cursor: pointer; font-size: 13px; }
+  input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; font-family: inherit; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 8px 0 4px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+  .row > div { flex: 1; min-width: 140px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .sev-severe { background: #fee2e2; color: var(--danger); }
+  .sev-moderate { background: #ffedd5; color: var(--warn); }
+  .sev-mild { background: #e0f2fe; color: #075985; }
+  .flag-high { background: #fee2e2; color: var(--danger); }
+  .flag-low { background: #fef3c7; color: var(--warn); }
+  .flag-normal { background: #dcfce7; color: var(--ok); }
+  .muted { color: var(--muted); font-size: 13px; }
+  .empty { color: var(--muted); font-style: italic; padding: 8px 0; }
+  .emergency { border: 2px solid var(--danger); }
+  .emergency h2 { color: var(--danger); }
+  .stat { font-size: 26px; font-weight: 700; color: var(--primary); }
+  .share-link { word-break: break-all; background: #f1f5f9; padding: 10px; border-radius: 8px; font-family: monospace; font-size: 13px; }
+  .hidden { display: none !important; }
+  .lang-switch select { width: auto; }
+  .chart { width: 100%; height: 160px; }
+  @media print {
+    header, nav, .banner, .no-print, button { display: none !important; }
+    body { background: #fff; }
+    .card { border: 1px solid #000; break-inside: avoid; }
+    main { margin: 0; max-width: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="appTitle">HealthPassport</h1>
+  <div class="lang-switch">
+    <select id="langSelect" aria-label="Language">
+      <option value="en">English</option>
+      <option value="fr">Français</option>
+    </select>
+  </div>
+</header>
+<div class="banner" id="bannerText"></div>
+
+<nav id="nav"></nav>
+
+<main>
+
+  <!-- DASHBOARD -->
+  <section id="view-dashboard"></section>
+
+  <!-- PROFILE -->
+  <section id="view-profile" class="hidden"></section>
+
+  <!-- MEDICATIONS -->
+  <section id="view-medications" class="hidden"></section>
+
+  <!-- ALLERGIES -->
+  <section id="view-allergies" class="hidden"></section>
+
+  <!-- CONDITIONS -->
+  <section id="view-conditions" class="hidden"></section>
+
+  <!-- LABS -->
+  <section id="view-labs" class="hidden"></section>
+
+  <!-- VISITS & IMMUNIZATIONS -->
+  <section id="view-history" class="hidden"></section>
+
+  <!-- EMERGENCY -->
+  <section id="view-emergency" class="hidden"></section>
+
+  <!-- SHARING -->
+  <section id="view-sharing" class="hidden"></section>
+
+  <!-- PRIVACY -->
+  <section id="view-privacy" class="hidden"></section>
+
+</main>
+
+<script>
+/* ================== TRANSLATIONS ================== */
+const T = {
+  en: {
+    appTitle: "HealthPassport",
+    banner: "PROTOTYPE, NOT FOR REAL PATIENT DATA. Stored only in this browser. Not a substitute for clinical care; verify with your pharmacist, doctor or the original record.",
+    nav: { dashboard: "Dashboard", profile: "Profile", medications: "Medications", allergies: "Allergies", conditions: "Conditions", labs: "Lab Results", history: "Visits & Immunizations", emergency: "Emergency", sharing: "Sharing", privacy: "Privacy & Data" },
+    save: "Save", add: "Add", cancel: "Cancel", delete: "Delete", print: "Print / Save PDF", export: "Export JSON", import: "Import JSON", reset: "Reset to demo data",
+    none: "None recorded", active: "Active", stopped: "Stopped", today: "Today",
+    dashboardTitle: "Your health at a glance",
+    stats: { meds: "Active medications", allergies: "Allergies", labs: "Lab results", visits: "Visits" },
+    recentLabs: "Recent lab results", upcoming: "Last immunizations",
+    profile: { title: "Personal information", name: "Full name", dob: "Date of birth", sex: "Sex at birth", bloodType: "Blood type", language: "Preferred language", phone: "Emergency phone", province: "Province / territory", healthCard: "Health card number (optional)", weight: "Weight (kg)", height: "Height (cm)", saved: "Profile saved." },
+    meds: { title: "Medications & supplements", name: "Name", dose: "Dose", frequency: "Frequency", prescriber: "Prescriber", type: "Type", status: "Status", start: "Start date", notes: "Notes", typeRx: "Prescription", typeOtc: "OTC", typeSupp: "Supplement / NHP", DIN: "DIN / NPN (optional)", added: "Medication added.", confirm: "Delete this medication?", verified: "Pharmacist verified", unverified: "Not verified", verify: "Verify", noMeds: "No medications yet." },
+    allergies: { title: "Allergies & reactions", substance: "Substance", reaction: "Reaction", severity: "Severity", noted: "Date noted", sevSevere: "Severe / anaphylaxis", sevModerate: "Moderate", sevMild: "Mild", added: "Allergy added.", confirm: "Delete this allergy?", noAllergies: "No allergies recorded. Confirm with the patient." },
+    conds: { title: "Conditions & diagnoses", name: "Condition", since: "Since (year)", status: "Status", noConds: "No conditions yet.", added: "Condition added.", confirm: "Delete this condition?" },
+    labs: { title: "Lab results", date: "Date", test: "Test", value: "Value", unit: "Unit", range: "Reference range", flag: "Flag", source: "Source", added: "Lab result added.", confirm: "Delete this result?", trend: "Trend", selectTest: "Select a test", noLabs: "No lab results yet.", normal: "Normal", high: "High", low: "Low", fileHint: "Upload a PDF or photo (kept only in this browser; not uploaded to any server)." , upload: "Attach file" },
+    history: { visitsTitle: "Visits & encounters", immTitle: "Immunizations", date: "Date", provider: "Provider / place", reason: "Reason", vaccine: "Vaccine", dose: "Dose / lot", noVisits: "No visits recorded.", noImm: "No immunizations recorded.", visitAdded: "Visit added.", immAdded: "Immunization added.", confirm: "Delete this entry?" },
+    emergency: { title: "Emergency summary", intro: "Show this screen to paramedics or ER staff. Shows only what you have chosen to share in an emergency.", showAll: "Include all active medications", keyInfo: "Key information", criticalAllergies: "Critical allergies", currentMeds: "Current medications", conditions: "Conditions", contact: "Emergency contact", bloodType: "Blood type", lastUpdated: "Last updated" },
+    sharing: { title: "Share your passport", intro: "Create a time-limited share link. Recipients see only the sections you select. You can revoke access at any time.", sections: "Sections to share", expiry: "Expires in", hours1: "1 hour", hours24: "24 hours", days7: "7 days", create: "Create share link", revoke: "Revoke", activeLinks: "Active share links", noLinks: "No active share links.", linkCreated: "Share link created (prototype: not a real server link).", revoked: "Link revoked.", expires: "Expires", viewLog: "Access log", viewed: "Viewed", never: "Never viewed", translate: "Share in another language", secureNote: "Production version: recipients verify identity and the link is encrypted; a SMART Health Card or QR code would be generated here." },
+    privacy: { title: "Privacy, consent & data", consentTitle: "Your consent settings", consentLabels: { emergency: "Allow emergency summary to be shown without a PIN", research: "Allow anonymized data for research (off by default)", marketing: "Allow marketing messages (off by default)" }, logTitle: "Access & activity log", noLog: "No activity yet.", export: "Export all my data (JSON)", import: "Import data (JSON)", importDone: "Data imported.", importErr: "That file is not valid HealthPassport data.", resetConfirm: "Reset all data to demo values? This cannot be undone.", resetDone: "Demo data restored.", deleteAll: "Delete all my data", deleteConfirm: "Permanently delete all data in this browser?", deleteDone: "All data deleted.", rights: "Your rights: you can view, correct, export, share, and delete your data at any time. Data stays on your device in this prototype." },
+    pin: { title: "Enter PIN", placeholder: "4-digit PIN", wrong: "Incorrect PIN", setTitle: "Set a 4-digit PIN", setDone: "PIN set." },
+    lock: "Lock",
+    locked: "This passport is locked. Enter your PIN to view.",
+    days: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]
+  },
+  fr: {
+    appTitle: "PasseportSanté",
+    banner: "PROTOTYPE, PAS DE VRAIES DONNÉES DE PATIENTS. Stockées uniquement dans ce navigateur. Ne remplace pas les soins; vérifiez avec votre pharmacien, médecin ou le dossier original.",
+    nav: { dashboard: "Tableau de bord", profile: "Profil", medications: "Médicaments", allergies: "Allergies", conditions: "Conditions", labs: "Résultats de laboratoire", history: "Visites et vaccins", emergency: "Urgence", sharing: "Partage", privacy: "Confidentialité et données" },
+    save: "Enregistrer", add: "Ajouter", cancel: "Annuler", delete: "Supprimer", print: "Imprimer / PDF", export: "Exporter JSON", import: "Importer JSON", reset: "Rétablir les données de démo",
+    none: "Aucun enregistré", active: "Actif", stopped: "Arrêté", today: "Aujourd'hui",
+    dashboardTitle: "Votre santé en un coup d'œil",
+    stats: { meds: "Médicaments actifs", allergies: "Allergies", labs: "Résultats de laboratoire", visits: "Visites" },
+    recentLabs: "Résultats récents", upcoming: "Derniers vaccins",
+    profile: { title: "Renseignements personnels", name: "Nom complet", dob: "Date de naissance", sex: "Sexe à la naissance", bloodType: "Groupe sanguin", language: "Langue préférée", phone: "Téléphone d'urgence", province: "Province / territoire", healthCard: "Numéro de carte d'assurance maladie (facultatif)", weight: "Poids (kg)", height: "Taille (cm)", saved: "Profil enregistré." },
+    meds: { title: "Médicaments et suppléments", name: "Nom", dose: "Dose", frequency: "Fréquence", prescriber: "Prescripteur", type: "Type", status: "Statut", start: "Date de début", notes: "Notes", typeRx: "Ordonnance", typeOtc: "Sans ordonnance", typeSupp: "Supplément / PSN", DIN: "DIN / NPN (facultatif)", added: "Médicament ajouté.", confirm: "Supprimer ce médicament?", verified: "Vérifié par pharmacien", unverified: "Non vérifié", verify: "Vérifier", noMeds: "Aucun médicament pour l'instant." },
+    allergies: { title: "Allergies et réactions", substance: "Substance", reaction: "Réaction", severity: "Gravité", noted: "Date notée", sevSevere: "Grave / anaphylaxie", sevModerate: "Modérée", sevMild: "Légère", added: "Allergie ajoutée.", confirm: "Supprimer cette allergie?", noAllergies: "Aucune allergie enregistrée. Confirmez avec le patient." },
+    conds: { title: "Conditions et diagnostics", name: "Condition", since: "Depuis (année)", status: "Statut", noConds: "Aucune condition pour l'instant.", added: "Condition ajoutée.", confirm: "Supprimer cette condition?" },
+    labs: { title: "Résultats de laboratoire", date: "Date", test: "Test", value: "Valeur", unit: "Unité", range: "Valeurs de référence", flag: "Indicateur", source: "Source", added: "Résultat ajouté.", confirm: "Supprimer ce résultat?", trend: "Tendance", selectTest: "Choisir un test", noLabs: "Aucun résultat pour l'instant.", normal: "Normal", high: "Élevé", low: "Bas", fileHint: "Téléversez un PDF ou une photo (conservé uniquement dans ce navigateur).", upload: "Joindre un fichier" },
+    history: { visitsTitle: "Visites et rencontres", immTitle: "Vaccins", date: "Date", provider: "Fournisseur / lieu", reason: "Motif", vaccine: "Vaccin", dose: "Dose / lot", noVisits: "Aucune visite enregistrée.", noImm: "Aucun vaccin enregistré.", visitAdded: "Visite ajoutée.", immAdded: "Vaccin ajouté.", confirm: "Supprimer cette entrée?" },
+    emergency: { title: "Résumé d'urgence", intro: "Montrez cet écran aux paramédics ou au personnel des urgences. Affiche seulement ce que vous avez choisi de partager en urgence.", showAll: "Inclure tous les médicaments actifs", keyInfo: "Renseignements clés", criticalAllergies: "Allergies critiques", currentMeds: "Médicaments actuels", conditions: "Conditions", contact: "Contact d'urgence", bloodType: "Groupe sanguin", lastUpdated: "Dernière mise à jour" },
+    sharing: { title: "Partager votre passeport", intro: "Créez un lien de partage à durée limitée. Les destinataires voient seulement les sections choisies. Vous pouvez révoquer l'accès en tout temps.", sections: "Sections à partager", expiry: "Expire dans", hours1: "1 heure", hours24: "24 heures", days7: "7 jours", create: "Créer le lien", revoke: "Révoquer", activeLinks: "Liens actifs", noLinks: "Aucun lien actif.", linkCreated: "Lien créé (prototype: pas un vrai lien serveur).", revoked: "Lien révoqué.", expires: "Expire", viewLog: "Journal d'accès", viewed: "Consulté", never: "Jamais consulté", translate: "Partager dans une autre langue", secureNote: "Version de production: vérification d'identité et chiffrement; une carte SMART Health ou un code QR serait généré ici." },
+    privacy: { title: "Confidentialité, consentement et données", consentTitle: "Vos paramètres de consentement", consentLabels: { emergency: "Permettre l'affichage du résumé d'urgence sans NIP", research: "Permettre les données anonymisées pour la recherche (désactivé par défaut)", marketing: "Permettre les messages marketing (désactivé par défaut)" }, logTitle: "Journal d'accès et d'activité", noLog: "Aucune activité pour l'instant.", export: "Exporter toutes mes données (JSON)", import: "Importer des données (JSON)", importDone: "Données importées.", importErr: "Ce fichier n'est pas valide.", resetConfirm: "Rétablir les données de démo? Action irréversible.", resetDone: "Données de démo rétablies.", deleteAll: "Supprimer toutes mes données", deleteConfirm: "Supprimer définitivement toutes les données de ce navigateur?", deleteDone: "Toutes les données supprimées.", rights: "Vos droits: consulter, corriger, exporter, partager et supprimer vos données en tout temps. Dans ce prototype, les données restent sur votre appareil." },
+    pin: { title: "Entrer le NIP", placeholder: "NIP à 4 chiffres", wrong: "NIP incorrect", setTitle: "Définir un NIP à 4 chiffres", setDone: "NIP défini." },
+    lock: "Verrouiller",
+    locked: "Ce passeport est verrouillé. Entrez votre NIP pour le consulter.",
+    days: ["Dim","Lun","Mar","Mer","Jeu","Ven","Sam"]
+  }
+};
+
+/* ================== STATE & STORAGE ================== */
+const STORE_KEY = "healthpassport_v1";
+const today = () => new Date().toISOString().slice(0, 10);
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+function demoData() {
+  return {
+    profile: { name: "Alex Tremblay (demo)", dob: "1984-05-12", sex: "F", bloodType: "O+", language: "en", phone: "+1 555-0100", province: "ON", healthCard: "", weight: 64, height: 168 },
+    medications: [
+      { id: uid(), name: "Metformin", dose: "500 mg", frequency: "2x daily with meals", prescriber: "Dr. Demo", type: "rx", din: "02242884", status: "active", start: "2023-03-01", notes: "", verified: true },
+      { id: uid(), name: "Ramipril", dose: "5 mg", frequency: "daily", prescriber: "Dr. Demo", type: "rx", din: "", status: "active", start: "2024-01-15", notes: "", verified: true },
+      { id: uid(), name: "Vitamin D3", dose: "1000 IU", frequency: "daily", prescriber: "", type: "supp", din: "", status: "active", start: "2024-10-01", notes: "Self-started", verified: false },
+      { id: uid(), name: "Ibuprofen", dose: "200 mg", frequency: "as needed", prescriber: "", type: "otc", din: "", status: "active", start: "", notes: "Headaches", verified: false }
+    ],
+    allergies: [
+      { id: uid(), substance: "Penicillin", reaction: "Hives, throat tightness", severity: "severe", noted: "2010-06-01" },
+      { id: uid(), substance: "Sulfa drugs", reaction: "Rash", severity: "moderate", noted: "2015-09-12" }
+    ],
+    conditions: [
+      { id: uid(), name: "Type 2 diabetes", since: "2022", status: "active" },
+      { id: uid(), name: "Hypertension", since: "2024", status: "active" }
+    ],
+    labs: [
+      { id: uid(), date: "2025-01-10", test: "HbA1c", value: 7.4, unit: "%", low: 4.0, high: 6.0, source: "LifeLabs (demo)", fileName: "" },
+      { id: uid(), date: "2025-07-02", test: "HbA1c", value: 6.9, unit: "%", low: 4.0, high: 6.0, source: "LifeLabs (demo)", fileName: "" },
+      { id: uid(), date: "2026-01-08", test: "HbA1c", value: 6.6, unit: "%", low: 4.0, high: 6.0, source: "LifeLabs (demo)", fileName: "" },
+      { id: uid(), date: "2026-01-08", test: "LDL cholesterol", value: 3.2, unit: "mmol/L", low: 0, high: 3.0, source: "LifeLabs (demo)", fileName: "" },
+      { id: uid(), date: "2026-01-08", test: "Potassium", value: 4.1, unit: "mmol/L", low: 3.5, high: 5.1, source: "LifeLabs (demo)", fileName: "" }
+    ],
+    visits: [
+      { id: uid(), date: "2026-01-08", provider: "Family clinic (demo)", reason: "Diabetes follow-up" },
+      { id: uid(), date: "2025-07-02", provider: "Walk-in clinic (demo)", reason: "Sinus infection" }
+    ],
+    immunizations: [
+      { id: uid(), date: "2025-10-15", vaccine: "Influenza", dose: "Annual", lot: "" },
+      { id: uid(), date: "2020-04-01", vaccine: "Tetanus (Td)", dose: "Booster", lot: "" }
+    ],
+    shares: [],
+    consent: { emergency: true, research: false, marketing: false },
+    pin: "",
+    log: [{ t: new Date().toISOString(), msg: "Demo data loaded" }]
+  };
+}
+
+let data = load();
+let currentView = "dashboard";
+let currentLang = data.profile.language || "en";
+let locked = !!data.pin;
+let unlocked = !locked;
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  const d = demoData();
+  localStorage.setItem(STORE_KEY, JSON.stringify(d));
+  return d;
+}
+function save() { localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
+function logEvent(msg) { data.log.unshift({ t: new Date().toISOString(), msg }); data.log = data.log.slice(0, 200); save(); }
+const t = () => T[currentLang];
+
+/* ================== HELPERS ================== */
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function fmtDate(d) { if (!d) return "-"; return d; }
+function age(dob) {
+  if (!dob) return "-";
+  const b = new Date(dob), n = new Date();
+  let a = n.getFullYear() - b.getFullYear();
+  if (n < new Date(n.getFullYear(), b.getMonth(), b.getDate())) a--;
+  return a;
+}
+function bmi(w, h) { if (!w || !h) return "-"; return (w / ((h / 100) ** 2)).toFixed(1); }
+function labFlag(l) {
+  if (l.value > l.high) return "high";
+  if (l.value < l.low) return "low";
+  return "normal";
+}
+function flagBadge(f) {
+  const x = t();
+  const label = f === "high" ? x.labs.high : f === "low" ? x.labs.low : x.labs.normal;
+  return `<span class="badge flag-${f}">${label}</span>`;
+}
+function sevBadge(s) {
+  const x = t().allergies;
+  const label = s === "severe" ? x.sevSevere : s === "moderate" ? x.sevModerate : x.sevMild;
+  return `<span class="badge sev-${s}">${label}</span>`;
+}
+function emptyRow(msg, cols) { return `<tr><td colspan="${cols}" class="empty">${msg}</td></tr>`; }
+
+function sparkline(points, w = 320, h = 140) {
+  if (points.length < 2) return `<div class="empty">${t().labs.noLabs}</div>`;
+  const vals = points.map(p => p.value);
+  const min = Math.min(...vals, ...points.map(p => p.low)) * 0.95;
+  const max = Math.max(...vals, ...points.map(p => p.high)) * 1.05;
+  const x = i => 30 + (i * (w - 50)) / (points.length - 1);
+  const y = v => h - 20 - ((v - min) / (max - min)) * (h - 40);
+  const path = points.map((p, i) => `${i ? "L" : "M"}${x(i)},${y(p.value)}`).join(" ");
+  const dots = points.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.value)}" r="4" fill="#0f766e"><title>${esc(p.date)}: ${p.value}</title></circle>`).join("");
+  const band = `<rect x="30" y="${y(points[points.length-1].high)}" width="${w-50}" height="${y(points[points.length-1].low) - y(points[points.length-1].high)}" fill="#dcfce7" opacity="0.6"/>`;
+  return `<svg class="chart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${band}<path d="${path}" fill="none" stroke="#0f766e" stroke-width="2"/>${dots}</svg>`;
+}
+
+/* ================== NAVIGATION ================== */
+const VIEWS = ["dashboard","profile","medications","allergies","conditions","labs","history","emergency","sharing","privacy"];
+function buildNav() {
+  const x = t();
+  document.getElementById("nav").innerHTML = VIEWS.map(v =>
+    `<button data-view="${v}" class="${v === currentView ? "active" : ""}">${x.nav[v]}</button>`).join("");
+  document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.dataset.view));
+}
+function show(v) {
+  if (locked && !unlocked && v !== "emergency") return;
+  currentView = v;
+  VIEWS.forEach(n => document.getElementById("view-" + n).classList.toggle("hidden", n !== v));
+  buildNav();
+  render();
+  window.scrollTo(0, 0);
+}
+
+/* ================== RENDERERS ================== */
+function renderAll() {
+  const x = t();
+  document.getElementById("appTitle").textContent = x.appTitle;
+  document.title = x.appTitle + " (Prototype)";
+  document.getElementById("bannerText").textContent = x.banner;
+  buildNav();
+  render();
+}
+
+function render() {
+  const x = t();
+  const fns = {
+    dashboard: renderDashboard, profile: renderProfile, medications: renderMeds, allergies: renderAllergies,
+    conditions: renderConds, labs: renderLabs, history: renderHistory, emergency: renderEmergency,
+    sharing: renderSharing, privacy: renderPrivacy
+  };
+  if (locked && !unlocked) { renderLock(); return; }
+  fns[currentView]();
+}
+
+function renderLock() {
+  const x = t();
+  const el = document.getElementById("view-" + currentView);
+  el.innerHTML = `<div class="card"><h2>${x.pin.title}</h2><p class="muted">${x.locked}</p>
+    <div class="row"><div><input id="pinIn" type="password" inputmode="numeric" maxlength="4" placeholder="${x.pin.placeholder}"></div>
+    <div><button class="btn" onclick="unlock()">${x.pin.title}</button></div></div><p id="pinErr" class="muted"></p></div>`;
+}
+window.unlock = function() {
+  const v = document.getElementById("pinIn").value;
+  if (v === data.pin) { unlocked = true; logEvent("Passport unlocked"); render(); }
+  else document.getElementById("pinErr").textContent = t().pin.wrong;
+};
+
+function renderDashboard() {
+  const x = t();
+  const p = data.profile;
+  const activeMeds = data.medications.filter(m => m.status === "active").length;
+  const labsSorted = [...data.labs].sort((a,b) => b.date.localeCompare(a.date));
+  const recentLabs = labsSorted.slice(0, 5).map(l => `<tr><td>${esc(l.date)}</td><td>${esc(l.test)}</td><td>${l.value} ${esc(l.unit)}</td><td>${flagBadge(labFlag(l))}</td></tr>`).join("") || emptyRow(x.labs.noLabs, 4);
+  const lastImm = [...data.immunizations].sort((a,b) => b.date.localeCompare(a.date)).slice(0, 3).map(i => `<tr><td>${esc(i.date)}</td><td>${esc(i.vaccine)}</td></tr>`).join("") || emptyRow(x.history.noImm, 2);
+  const severe = data.allergies.filter(a => a.severity === "severe");
+  document.getElementById("view-dashboard").innerHTML = `
+    <h2 style="margin-top:0">${x.dashboardTitle}</h2>
+    <div class="card"><strong>${esc(p.name)}</strong> · ${age(p.dob)} · ${esc(p.sex)} · ${esc(p.bloodType)} · ${esc(p.province)} · BMI ${bmi(p.weight, p.height)}</div>
+    ${severe.length ? `<div class="card emergency"><h2>⚠ ${x.emergency.criticalAllergies}</h2>${severe.map(a => `<div>${esc(a.substance)} — ${esc(a.reaction)}</div>`).join("")}</div>` : ""}
+    <div class="grid">
+      <div class="card"><div class="stat">${activeMeds}</div><div class="muted">${x.stats.meds}</div></div>
+      <div class="card"><div class="stat">${data.allergies.length}</div><div class="muted">${x.stats.allergies}</div></div>
+      <div class="card"><div class="stat">${data.labs.length}</div><div class="muted">${x.stats.labs}</div></div>
+      <div class="card"><div class="stat">${data.visits.length}</div><div class="muted">${x.stats.visits}</div></div>
+    </div>
+    <div class="grid">
+      <div class="card"><h2>${x.recentLabs}</h2><table><tbody>${recentLabs}</tbody></table></div>
+      <div class="card"><h2>${x.upcoming}</h2><table><tbody>${lastImm}</tbody></table></div>
+    </div>`;
+}
+
+function renderProfile() {
+  const x = t(), p = data.profile;
+  const field = (k, label, type = "text") => `<label>${label}</label><input id="p_${k}" type="${type}" value="${esc(p[k] ?? "")}">`;
+  document.getElementById("view-profile").innerHTML = `
+    <div class="card"><h2>${x.profile.title}</h2>
+      <div class="grid">
+        <div>${field("name", x.profile.name)}${field("dob", x.profile.dob, "date")}
+          <label>${x.profile.sex}</label><select id="p_sex"><option value="F" ${p.sex==="F"?"selected":""}>F</option><option value="M" ${p.sex==="M"?"selected":""}>M</option><option value="X" ${p.sex==="X"?"selected":""}>X</option></select></div>
+        <div><label>${x.profile.bloodType}</label><select id="p_bloodType">${["A+","A-","B+","B-","AB+","AB-","O+","O-","Unknown"].map(b=>`<option ${p.bloodType===b?"selected":""}>${b}</option>`).join("")}</select>
+          ${field("province", x.profile.province)}${field("phone", x.profile.phone)}</div>
+        <div><label>${x.profile.language}</label><select id="p_language"><option value="en" ${p.language==="en"?"selected":""}>English</option><option value="fr" ${p.language==="fr"?"selected":""}>Français</option></select>
+          ${field("healthCard", x.profile.healthCard)}</div>
+        <div>${field("weight", x.profile.weight, "number")}${field("height", x.profile.height, "number")}</div>
+      </div>
+      <p><button class="btn" onclick="saveProfile()">${x.save}</button></p>
+    </div>`;
+}
+window.saveProfile = function() {
+  const x = t();
+  const keys = ["name","dob","province","phone","healthCard"];
+  keys.forEach(k => data.profile[k] = document.getElementById("p_" + k).value);
+  data.profile.sex = document.getElementById("p_sex").value;
+  data.profile.bloodType = document.getElementById("p_bloodType").value;
+  data.profile.language = document.getElementById("p_language").value;
+  data.profile.weight = Number(document.getElementById("p_weight").value) || null;
+  data.profile.height = Number(document.getElementById("p_height").value) || null;
+  currentLang = data.profile.language;
+  document.getElementById("langSelect").value = currentLang;
+  logEvent("Profile updated");
+  save(); renderAll(); alert(t().profile.saved);
+};
+
+function renderMeds() {
+  const x = t();
+  const rows = data.medications.map(m => `<tr>
+    <td><strong>${esc(m.name)}</strong><div class="muted">${esc(m.din ? "DIN/NPN " + m.din : "")}</div></td>
+    <td>${esc(m.dose)}</td><td>${esc(m.frequency)}</td>
+    <td>${x.meds["type" + (m.type==="rx"?"Rx":m.type==="otc"?"Otc":"Supp")]}</td>
+    <td>${esc(m.prescriber)}</td>
+    <td>${m.verified ? `<span class="badge flag-normal">${x.meds.verified}</span>` : `<span class="badge flag-low">${x.meds.unverified}</span> <button class="btn ghost no-print" onclick="verifyMed('${m.id}')">${x.meds.verify}</button>`}</td>
+    <td>${m.status === "active" ? x.active : x.stopped}
+      <div class="no-print"><button class="del" onclick="toggleMed('${m.id}')">${m.status === "active" ? x.meds.stop || "Stop" : "Restart"}</button>
+      <button class="del" onclick="delItem('medications','${m.id}', 'meds')">${x.delete}</button></div></td></tr>`).join("") || emptyRow(x.meds.noMeds, 7);
+  document.getElementById("view-medications").innerHTML = `
+    <div class="card"><h2>${x.meds.title}</h2>
+      <table><thead><tr><th>${x.meds.name}</th><th>${x.meds.dose}</th><th>${x.meds.frequency}</th><th>${x.meds.type}</th><th>${x.meds.prescriber}</th><th>Verification</th><th>${x.meds.status}</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="card no-print"><h2>${x.add}</h2>
+      <div class="row">
+        <div><label>${x.meds.name}</label><input id="m_name"></div>
+        <div><label>${x.meds.dose}</label><input id="m_dose"></div>
+        <div><label>${x.meds.frequency}</label><input id="m_freq"></div>
+        <div><label>${x.meds.type}</label><select id="m_type"><option value="rx">${x.meds.typeRx}</option><option value="otc">${x.meds.typeOtc}</option><option value="supp">${x.meds.typeSupp}</option></select></div>
+        <div><label>${x.meds.prescriber}</label><input id="m_presc"></div>
+        <div><label>${x.meds.DIN}</label><input id="m_din"></div>
+      </div>
+      <p><button class="btn" onclick="addMed()">${x.add}</button></p></div>`;
+}
+window.toggleMed = function(id) {
+  const m = data.medications.find(i => i.id === id);
+  m.status = m.status === "active" ? "stopped" : "active";
+  logEvent(`Medication ${m.name} set to ${m.status}`); save(); render();
+};
+window.verifyMed = function(id) {
+  const m = data.medications.find(i => i.id === id);
+  m.verified = true; logEvent(`Medication ${m.name} verified`); save(); render();
+};
+window.addMed = function() {
+  const name = document.getElementById("m_name").value.trim();
+  if (!name) return;
+  data.medications.push({ id: uid(), name, dose: document.getElementById("m_dose").value, frequency: document.getElementById("m_freq").value,
+    type: document.getElementById("m_type").value, prescriber: document.getElementById("m_presc").value, din: document.getElementById("m_din").value.trim(),
+    status: "active", start: today(), notes: "", verified: false });
+  logEvent(`Medication added: ${name}`); save(); render();
+};
+
+function renderAllergies() {
+  const x = t();
+  const sevOrder = { severe: 0, moderate: 1, mild: 2 };
+  const rows = [...data.allergies].sort((a,b) => sevOrder[a.severity] - sevOrder[b.severity]).map(a => `<tr>
+    <td><strong>${esc(a.substance)}</strong></td><td>${esc(a.reaction)}</td><td>${sevBadge(a.severity)}</td><td>${esc(a.noted)}</td>
+    <td class="no-print"><button class="del" onclick="delItem('allergies','${a.id}','allergies')">${x.delete}</button></td></tr>`).join("") || emptyRow(x.allergies.noAllergies, 5);
+  document.getElementById("view-allergies").innerHTML = `
+    <div class="card"><h2>${x.allergies.title}</h2>
+      <table><thead><tr><th>${x.allergies.substance}</th><th>${x.allergies.reaction}</th><th>${x.allergies.severity}</th><th>${x.allergies.noted}</th><th class="no-print"></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="card no-print"><h2>${x.add}</h2>
+      <div class="row">
+        <div><label>${x.allergies.substance}</label><input id="a_sub"></div>
+        <div><label>${x.allergies.reaction}</label><input id="a_rx"></div>
+        <div><label>${x.allergies.severity}</label><select id="a_sev"><option value="severe">${x.allergies.sevSevere}</option><option value="moderate">${x.allergies.sevModerate}</option><option value="mild">${x.allergies.sevMild}</option></select></div>
+      </div>
+      <p><button class="btn" onclick="addAllergy()">${x.add}</button></p></div>`;
+}
+window.addAllergy = function() {
+  const sub = document.getElementById("a_sub").value.trim();
+  if (!sub) return;
+  data.allergies.push({ id: uid(), substance: sub, reaction: document.getElementById("a_rx").value, severity: document.getElementById("a_sev").value, noted: today() });
+  logEvent(`Allergy added: ${sub}`); save(); render();
+};
+
+function renderConds() {
+  const x = t();
+  const rows = data.conditions.map(c => `<tr><td><strong>${esc(c.name)}</strong></td><td>${esc(c.since)}</td><td>${esc(c.status)}</td>
+    <td class="no-print"><button class="del" onclick="delItem('conditions','${c.id}','conds')">${x.delete}</button></td></tr>`).join("") || emptyRow(x.conds.noConds, 4);
+  document.getElementById("view-conditions").innerHTML = `
+    <div class="card"><h2>${x.conds.title}</h2>
+      <table><thead><tr><th>${x.conds.name}</th><th>${x.conds.since}</th><th>${x.conds.status}</th><th class="no-print"></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="card no-print"><h2>${x.add}</h2>
+      <div class="row"><div><label>${x.conds.name}</label><input id="c_name"></div>
+      <div><label>${x.conds.since}</label><input id="c_since"></div>
+      <div><label>${x.conds.status}</label><select id="c_status"><option value="active">${x.active}</option><option value="resolved">Resolved</option></select></div></div>
+      <p><button class="btn" onclick="addCond()">${x.add}</button></p></div>`;
+}
+window.addCond = function() {
+  const name = document.getElementById("c_name").value.trim();
+  if (!name) return;
+  data.conditions.push({ id: uid(), name, since: document.getElementById("c_since").value, status: document.getElementById("c_status").value });
+  logEvent(`Condition added: ${name}`); save(); render();
+};
+
+function renderLabs() {
+  const x = t();
+  const tests = [...new Set(data.labs.map(l => l.test))];
+  const sel = window.selectedTest && tests.includes(window.selectedTest) ? window.selectedTest : tests[0];
+  const series = data.labs.filter(l => l.test === sel).sort((a,b) => a.date.localeCompare(b.date));
+  const rows = [...data.labs].sort((a,b) => b.date.localeCompare(a.date)).map(l => `<tr>
+    <td>${esc(l.date)}</td><td>${esc(l.test)}</td><td>${l.value} ${esc(l.unit)}</td><td>${l.low}–${l.high}</td><td>${flagBadge(labFlag(l))}</td><td>${esc(l.source)}</td>
+    <td class="no-print"><button class="del" onclick="delItem('labs','${l.id}','labs')">${x.delete}</button></td></tr>`).join("") || emptyRow(x.labs.noLabs, 7);
+  document.getElementById("view-labs").innerHTML = `
+    <div class="card"><h2>${x.labs.title}</h2>
+      <div class="row"><div><label>${x.labs.test}</label><select id="labSel" onchange="selectTest(this.value)">${tests.map(tt => `<option ${tt===sel?"selected":""}>${esc(tt)}</option>`).join("")}</select></div></div>
+      <h2 style="margin-top:12px">${x.labs.trend}: ${esc(sel || "")}</h2>
+      ${sparkline(series.map(s => ({ date: s.date, value: s.value, low: s.low, high: s.high })))}
+      <p class="muted">${series.length ? series.map(s=>`${s.date}: ${s.value}`).join(" · ") : ""}</p></div>
+    <div class="card"><h2>${x.labs.title}</h2>
+      <table><thead><tr><th>${x.labs.date}</th><th>${x.labs.test}</th><th>${x.labs.value}</th><th>${x.labs.range}</th><th>${x.labs.flag}</th><th>${x.labs.source}</th><th class="no-print"></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="card no-print"><h2>${x.add}</h2>
+      <div class="row">
+        <div><label>${x.labs.date}</label><input id="l_date" type="date" value="${today()}"></div>
+        <div><label>${x.labs.test}</label><input id="l_test"></div>
+        <div><label>${x.labs.value}</label><input id="l_val" type="number" step="any"></div>
+        <div><label>${x.labs.unit}</label><input id="l_unit"></div>
+        <div><label>Low</label><input id="l_low" type="number" step="any"></div>
+        <div><label>High</label><input id="l_high" type="number" step="any"></div>
+        <div><label>${x.labs.source}</label><input id="l_src"></div>
+      </div>
+      <p class="muted">${x.labs.fileHint}</p>
+      <p><button class="btn" onclick="addLab()">${x.add}</button></p></div>`;
+}
+window.selectTest = function(v) { window.selectedTest = v; renderLabs(); };
+window.addLab = function() {
+  const test = document.getElementById("l_test").value.trim();
+  const val = parseFloat(document.getElementById("l_val").value);
+  if (!test || isNaN(val)) return;
+  data.labs.push({ id: uid(), date: document.getElementById("l_date").value, test, value: val,
+    unit: document.getElementById("l_unit").value, low: parseFloat(document.getElementById("l_low").value) || 0,
+    high: parseFloat(document.getElementById("l_high").value) || Infinity, source: document.getElementById("l_src").value, fileName: "" });
+  logEvent(`Lab result added: ${test}`); save(); render();
+};
+
+function renderHistory() {
+  const x = t();
+  const vRows = [...data.visits].sort((a,b) => b.date.localeCompare(a.date)).map(v => `<tr><td>${esc(v.date)}</td><td>${esc(v.provider)}</td><td>${esc(v.reason)}</td>
+    <td class="no-print"><button class="del" onclick="delItem('visits','${v.id}','history')">${x.delete}</button></td></tr>`).join("") || emptyRow(x.history.noVisits, 4);
+  const iRows = [...data.immunizations].sort((a,b) => b.date.localeCompare(a.date)).map(i => `<tr><td>${esc(i.date)}</td><td>${esc(i.vaccine)}</td><td>${esc(i.dose)} ${esc(i.lot)}</td>
+    <td class="no-print"><button class="del" onclick="delItem('immunizations','${i.id}','history')">${x.delete}</button></td></tr>`).join("") || emptyRow(x.history.noImm, 4);
+  document.getElementById("view-history").innerHTML = `
+    <div class="grid">
+      <div class="card"><h2>${x.history.visitsTitle}</h2><table><thead><tr><th>${x.history.date}</th><th>${x.history.provider}</th><th>${x.history.reason}</th><th class="no-print"></th></tr></thead><tbody>${vRows}</tbody></table>
+        <div class="no-print" style="margin-top:12px"><label>${x.history.date}</label><input id="v_date" type="date" value="${today()}">
+        <label>${x.history.provider}</label><input id="v_prov"><label>${x.history.reason}</label><input id="v_reason">
+        <p><button class="btn" onclick="addVisit()">${x.add}</button></p></div></div>
+      <div class="card"><h2>${x.history.immTitle}</h2><table><thead><tr><th>${x.history.date}</th><th>${x.history.vaccine}</th><th>${x.history.dose}</th><th class="no-print"></th></tr></thead><tbody>${iRows}</tbody></table>
+        <div class="no-print" style="margin-top:12px"><label>${x.history.date}</label><input id="i_date" type="date" value="${today()}">
+        <label>${x.history.vaccine}</label><input id="i_vac"><label>${x.history.dose}</label><input id="i_dose"><label>Lot</label><input id="i_lot">
+        <p><button class="btn" onclick="addImm()">${x.add}</button></p></div></div>
+    </div>`;
+}
+window.addVisit = function() {
+  data.visits.push({ id: uid(), date: document.getElementById("v_date").value, provider: document.getElementById("v_prov").value, reason: document.getElementById("v_reason").value });
+  logEvent("Visit added"); save(); render();
+};
+window.addImm = function() {
+  const vac = document.getElementById("i_vac").value.trim(); if (!vac) return;
+  data.immunizations.push({ id: uid(), date: document.getElementById("i_date").value, vaccine: vac, dose: document.getElementById("i_dose").value, lot: document.getElementById("i_lot").value });
+  logEvent(`Immunization added: ${vac}`); save(); render();
+};
+
+function renderEmergency() {
+  const x = t();
+  const p = data.profile;
+  const activeMeds = data.medications.filter(m => m.status === "active");
+  const showAll = document.getElementById("emAll") ? document.getElementById("emAll").checked : true;
+  const meds = (showAll ? activeMeds : activeMeds.filter(m => m.verified)).map(m => `<li>${esc(m.name)} ${esc(m.dose)} — ${esc(m.frequency)}</li>`).join("") || `<li class="muted">${x.none}</li>`;
+  const allergies = data.allergies.map(a => `<li><strong>${esc(a.substance)}</strong>: ${esc(a.reaction)} ${sevBadge(a.severity)}</li>`).join("") || `<li class="muted">${x.none}</li>`;
+  const conds = data.conditions.filter(c => c.status === "active").map(c => `<li>${esc(c.name)}</li>`).join("") || `<li class="muted">${x.none}</li>`;
+  document.getElementById("view-emergency").innerHTML = `
+    <div class="card emergency"><h2>🚑 ${x.emergency.title}</h2><p class="muted">${x.emergency.intro}</p>
+      <label><input type="checkbox" id="emAll" ${showAll?"checked":""} onchange="renderEmergency()" style="width:auto"> ${x.emergency.showAll}</label>
+      <div class="grid" style="margin-top:12px">
+        <div><h2>${x.emergency.criticalAllergies}</h2><ul>${allergies}</ul></div>
+        <div><h2>${x.emergency.currentMeds}</h2><ul>${meds}</ul></div>
+        <div><h2>${x.emergency.conditions}</h2><ul>${conds}</ul></div>
+        <div><h2>${x.emergency.keyInfo}</h2><p><strong>${esc(p.name)}</strong><br>${age(p.dob)} · ${esc(p.sex)}<br>${x.emergency.bloodType}: <strong>${esc(p.bloodType)}</strong><br>${x.emergency.contact}: ${esc(p.phone)}</p></div>
+      </div>
+      <p class="muted">${x.emergency.lastUpdated}: ${today()}</p>
+      <p class="no-print"><button class="btn" onclick="window.print()">${x.print}</button></p>
+    </div>`;
+  logEvent("Emergency summary viewed");
+}
+
+/* ================== SHARING (prototype) ================== */
+function renderSharing() {
+  const x = t();
+  const sections = [["profile", "Profile"], ["medications", x.nav.medications], ["allergies", x.nav.allergies], ["conditions", x.nav.conditions], ["labs", x.nav.labs], ["history", x.nav.history]];
+  const links = data.shares.map(s => `<tr><td><code>${esc(s.id)}</code></td><td>${esc(s.sections.join(", "))}</td>
+    <td>${x.sharing.expires}: ${new Date(s.expires).toLocaleString()}</td>
+    <td>${s.views ? x.sharing.viewed + " " + s.views + "×" : x.sharing.never}</td>
+    <td><button class="del" onclick="revokeShare('${s.id}')">${x.sharing.revoke}</button></td></tr>`).join("") || emptyRow(x.sharing.noLinks, 5);
+  document.getElementById("view-sharing").innerHTML = `
+    <div class="card"><h2>${x.sharing.title}</h2><p class="muted">${x.sharing.intro}</p>
+      <label>${x.sharing.sections}</label>
+      <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(180px,1fr))">
+        ${sections.map(([k, label]) => `<label><input type="checkbox" class="sec" value="${k}" ${k!=="conditions"?"checked":""} style="width:auto"> ${label}</label>`).join("")}
+      </div>
+      <div class="row" style="margin-top:12px"><div><label>${x.sharing.expiry}</label><select id="shareExp">
+        <option value="1">${x.sharing.hours1}</option><option value="24" selected>${x.sharing.hours24}</option><option value="168">${x.sharing.days7}</option></select></div>
+        <div><label>${x.sharing.translate}</label><select id="shareLang"><option value="en">English</option><option value="fr">Français</option></select></div>
+        <div><button class="btn" onclick="createShare()">${x.sharing.create}</button></div></div>
+      <p class="muted">${x.sharing.secureNote}</p>
+    </div>
+    <div class="card"><h2>${x.sharing.activeLinks}</h2><table><thead><tr><th>ID</th><th>${x.sharing.sections}</th><th>${x.sharing.expires}</th><th>${x.sharing.viewLog}</th><th></th></tr></thead><tbody>${links}</tbody></table></div>`;
+}
+window.createShare = function() {
+  const secs = [...document.querySelectorAll(".sec:checked")].map(c => c.value);
+  if (!secs.length) return;
+  const hours = Number(document.getElementById("shareExp").value);
+  const s = { id: "HP-" + uid().toUpperCase(), sections: secs, expires: Date.now() + hours * 3600e3, views: 0, lang: document.getElementById("shareLang").value, created: new Date().toISOString() };
+  data.shares.push(s); logEvent(`Share link created (${s.id}, expires in ${hours}h)`); save();
+  alert(t().sharing.linkCreated + "\n\n" + s.id); render();
+};
+window.revokeShare = function(id) {
+  data.shares = data.shares.filter(s => s.id !== id); logEvent(`Share link revoked: ${id}`); save(); render();
+};
+
+/* ================== PRIVACY ================== */
+function renderPrivacy() {
+  const x = t();
+  const c = data.consent;
+  const log = data.log.map(l => `<tr><td>${new Date(l.t).toLocaleString()}</td><td>${esc(l.msg)}</td></tr>`).join("") || emptyRow(x.privacy.noLog, 2);
+  const pinStatus = data.pin ? (locked ? "✔" : "✔") : "";
+  document.getElementById("view-privacy").innerHTML = `
+    <div class="card"><h2>${x.privacy.title}</h2><p class="muted">${x.privacy.rights}</p></div>
+    <div class="card"><h2>${x.privacy.consentTitle}</h2>
+      ${Object.keys(c).map(k => `<label><input type="checkbox" data-consent="${k}" ${c[k]?"checked":""} style="width:auto"> ${x.privacy.consentLabels[k]}</label>`).join("")}
+      <p><button class="btn" onclick="saveConsent()">${x.save}</button></p></div>
+    <div class="card"><h2>${x.pin.setTitle}</h2>
+      <div class="row"><div><input id="pinSet" type="password" inputmode="numeric" maxlength="4" placeholder="${x.pin.placeholder}"></div>
+      <div><button class="btn" onclick="setPin()">${x.save}</button>
+      ${data.pin ? `<button class="btn ghost" onclick="lockNow()">${x.lock}</button>` : ""}</div></div>
+    </div>
+    <div class="card"><h2>${x.privacy.logTitle}</h2><table><thead><tr><th>Time</th><th>Event</th></tr></thead><tbody>${log}</tbody></table></div>
+    <div class="card no-print"><h2>Data</h2>
+      <button class="btn" onclick="exportData()">${x.privacy.export}</button>
+      <label style="display:inline-block;margin-left:8px"><button class="btn ghost" onclick="document.getElementById('impFile').click()">${x.privacy.import}</button>
+        <input id="impFile" type="file" accept="application/json" style="display:none" onchange="importData(this.files[0])"></label>
+      <button class="btn ghost" onclick="resetDemo()">${x.reset}</button>
+      <button class="del" onclick="deleteAll()">${x.privacy.deleteAll}</button>
+    </div>`;
+}
+window.saveConsent = function() {
+  document.querySelectorAll("[data-consent]").forEach(cb => data.consent[cb.dataset.consent] = cb.checked);
+  logEvent("Consent settings updated"); save(); render();
+};
+window.setPin = function() {
+  const v = document.getElementById("pinSet").value;
+  if (!/^\d{4}$/.test(v)) return;
+  data.pin = v; unlocked = true; logEvent("PIN set"); save(); alert(t().pin.setDone); render();
+};
+window.lockNow = function() { unlocked = false; render(); };
+window.exportData = function() {
+  const blob = new Blob([JSON.stringify({ ...data, pin: undefined }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "healthpassport-export.json"; a.click();
+  logEvent("Data exported");
+};
+window.importData = function(file) {
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (!d.profile || !Array.isArray(d.medications)) throw new Error();
+      data = { ...demoData(), ...d, pin: data.pin }; logEvent("Data imported"); save(); renderAll(); alert(t().privacy.importDone);
+    } catch (e) { alert(t().privacy.importErr); }
+  };
+  r.readAsText(file);
+};
+window.resetDemo = function() {
+  if (!confirm(t().privacy.resetConfirm)) return;
+  data = demoData(); data.pin = ""; unlocked = true; locked = false; save(); renderAll(); alert(t().privacy.resetDone);
+};
+window.deleteAll = function() {
+  if (!confirm(t().privacy.deleteConfirm)) return;
+  localStorage.removeItem(STORE_KEY); data = demoData(); data.pin = ""; data.log = []; save();
+  unlocked = true; locked = false; renderAll(); alert(t().privacy.deleteDone);
+};
+window.delItem = function(list, id, which) {
+  const x = t();
+  const msgKey = { meds: x.meds.confirm, allergies: x.allergies.confirm, conds: x.conds.confirm, labs: x.labs.confirm, history: x.history.confirm }[which];
+  if (!confirm(msgKey)) return;
+  data[list] = data[list].filter(i => i.id !== id);
+  logEvent(`Deleted entry from ${list}`); save(); render();
+};
+
+/* ================== INIT ================== */
+document.getElementById("langSelect").value = currentLang;
+document.getElementById("langSelect").onchange = e => {
+  currentLang = e.target.value; data.profile.language = currentLang; save(); renderAll();
+};
+renderAll();
+show(currentView);
+</script>
+</body>
+</html>
