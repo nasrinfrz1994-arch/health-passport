@@ -1059,7 +1059,9 @@ function renderReminders() {
         <button class="del" onclick="delItem('reminders','${r.id}','reminders')">${x.delete}</button></td></tr>`;
   }).join("") || emptyRow(L("No reminders yet.", "Aucun rappel pour l'instant."), 4);
   const medOpts = data.medications.filter(m => m.status === "active").map(m => `<option>${esc(m.name)}</option>`).join("");
+  const adh = data.reminders.length ? Math.round(data.reminders.reduce((s, r) => s + last7(r), 0) / (data.reminders.length * 7) * 100) : 0;
   document.getElementById("view-reminders").innerHTML = `
+    <div class="card"><div class="stat">${adh}%</div><div class="muted">${L("doses taken in the last 7 days", "doses prises ces 7 derniers jours")}</div><div class="progress"><span style="width:${adh}%"></span></div></div>
     <div class="card"><h2>${L("Medication reminders", "Rappels de médicaments")}</h2>
       <p class="muted">${L("Reminders are shown here only. Phone notifications are not included in this prototype.", "Les rappels s'affichent seulement ici. Les notifications sur téléphone ne sont pas incluses dans ce prototype.")}</p>
       <table><thead><tr><th>${L("Time", "Heure")}</th><th>${L("Reminder", "Rappel")}</th><th>${L("Status", "Statut")}</th><th class="no-print"></th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -1625,6 +1627,8 @@ function renderForYou() {
     </div>`;
   }).join("") || `<p class="empty">${L("No suggestions right now. Update your answers above or add lab results.", "Aucune suggestion pour l'instant.")}</p>`;
 
+  const SEV = { danger: 0, warn: 1, info: 2 };
+  alerts.sort((a, b) => SEV[a.level] - SEV[b.level]);
   const alertHtml = alerts.length ? alerts.map(a => `<div class="alert ${a.level}">${a.level === "danger" ? "⛔" : a.level === "warn" ? "⚠️" : "ℹ️"} ${esc(a.msg)}</div>`).join("")
     : `<div class="alert ok">✓ ${L("No interactions found between your medications and your pack.", "Aucune interaction trouvée.")}</div>`;
   const dangers = alerts.filter(a => a.level === "danger").length;
@@ -1672,7 +1676,7 @@ function renderForYou() {
 
     <div class="card"><h2><span class="stepnum">3</span> ${L("Safety check", "Vérification de sécurité")}</h2>
       <p class="muted">${L("Checks your current medications, allergies and pack together.", "Vérifie vos médicaments, allergies et pilulier ensemble.")}</p>
-      ${alertHtml}</div>
+      ${alertHtml}<p class="muted">${L("A warning list is not a safety guarantee. If no warning appears, that does not mean a combination is safe. Never stop a prescribed medicine on your own; ask your pharmacist first.", "Une liste d'alertes ne garantit pas la sécurité. L'absence d'alerte ne signifie pas qu'une combinaison est sûre. N'arrêtez jamais un médicament prescrit sans en parler d'abord à votre pharmacien.")}</p></div>
 
     <div class="card"><h2><span class="stepnum">4</span> ${L("My Daily Pack", "Mon pilulier quotidien")}</h2>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
@@ -1744,6 +1748,12 @@ window.sendPack = function() {
 const LANGS = [["en", "English"], ["fa", "فارسی"], ["fr", "Français"]];
 const I18N_EXTRA = {
  fa: {
+  "A warning list is not a safety guarantee. If no warning appears, that does not mean a combination is safe. Never stop a prescribed medicine on your own; ask your pharmacist first.": "فهرست هشدارها تضمین ایمنی نیست. نبودن هشدار به معنای بی‌خطر بودن ترکیب نیست. هرگز بدون مشورت با داروساز، داروی تجویزشده را خودسرانه قطع نکنید.",
+  "doses taken in the last 7 days": "دوزهای مصرف‌شده در ۷ روز گذشته",
+  "Higher risk: family history": "خطر بالاتر: سابقه خانوادگی",
+  "Average risk": "خطر متوسط",
+  "Risque plus élevé : antécédents familiaux": "خطر بالاتر: سابقه خانوادگی",
+  "Risque moyen": "خطر متوسط",
   "Everything": "همه‌چیز",
   "Pescatarian": "گیاهخوار با ماهی (پسکتارین)",
   "Vegetarian": "گیاهخوار (لاکتو-اوو)",
@@ -2043,6 +2053,21 @@ function mergeDeep(a, b) {
   const o = { ...a };
   for (const k in b) o[k] = (b[k] && typeof b[k] === "object" && !Array.isArray(b[k]) && a[k] && typeof a[k] === "object") ? mergeDeep(a[k], b[k]) : b[k];
   return o;
+}
+
+/* ================== ADHERENCE + RISK LABELS ================== */
+function last7(r) {
+  let n = 0;
+  for (let i = 0; i < 7; i++) { const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); if (r.taken.includes(d)) n++; }
+  return n;
+}
+const RISK_KEY = { crc: "colon", breast: "breast", lipids: "heart", dm: "diabetes" };
+function riskBadge(i) {
+  const fam = (data.lifestyle && data.lifestyle.family) || [];
+  if (RISK_KEY[i.id] && fam.includes(RISK_KEY[i.id]))
+    return ` <span class="badge flag-low">${L("Higher risk: family history", "Risque plus élevé : antécédents familiaux")}</span>`;
+  if (i.cat === "screening") return ` <span class="badge sev-mild">${L("Average risk", "Risque moyen")}</span>`;
+  return "";
 }
 
 /* ================== INIT ================== */

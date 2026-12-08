@@ -1065,7 +1065,9 @@ function renderReminders() {
         <button class="del" onclick="delItem('reminders','${r.id}','reminders')">${x.delete}</button></td></tr>`;
   }).join("") || emptyRow(L("No reminders yet.", "Aucun rappel pour l'instant."), 4);
   const medOpts = data.medications.filter(m => m.status === "active").map(m => `<option>${esc(m.name)}</option>`).join("");
+  const adh = data.reminders.length ? Math.round(data.reminders.reduce((s, r) => s + last7(r), 0) / (data.reminders.length * 7) * 100) : 0;
   document.getElementById("view-reminders").innerHTML = `
+    <div class="card"><div class="stat">${adh}%</div><div class="muted">${L("doses taken in the last 7 days", "doses prises ces 7 derniers jours")}</div><div class="progress"><span style="width:${adh}%"></span></div></div>
     <div class="card"><h2>${L("Medication reminders", "Rappels de médicaments")}</h2>
       <p class="muted">${L("Reminders are shown here only. Phone notifications are not included in this prototype.", "Les rappels s'affichent seulement ici. Les notifications sur téléphone ne sont pas incluses dans ce prototype.")}</p>
       <table><thead><tr><th>${L("Time", "Heure")}</th><th>${L("Reminder", "Rappel")}</th><th>${L("Status", "Statut")}</th><th class="no-print"></th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -1631,12 +1633,14 @@ function renderForYou() {
   const col = st => {
     const list = plan.filter(i => i.status === st);
     return `<div class="slot"><h3>${L(STAT[st][0], STAT[st][1])} <span class="badge ${STAT[st][2]}">${list.length}</span></h3>
-      ${list.map(i => `<div class="plan-item"><span class="sugg-ico">${CAT[i.cat][0]}</span><div><strong>${esc(i.title)}</strong>
+      ${list.map(i => `<div class="plan-item"><span class="sugg-ico">${CAT[i.cat][0]}</span><div><strong>${esc(i.title)}</strong>${riskBadge(i)}
         <div class="muted">${esc(i.why)}</div>${i.last ? `<div class="muted">${L("Last", "Dernier")}: ${esc(i.last)}</div>` : ""}</div></div>`).join("") || `<p class="empty">${L("Nothing here", "Rien ici")}</p>`}</div>`;
   };
   const TR = { better: ["↗ Improving", "↗ En amélioration", "flag-normal"], worse: ["↘ Getting worse", "↘ En détérioration", "flag-high"], stable: ["→ Stable", "→ Stable", "sev-mild"], single: ["One result", "Un résultat", "sev-mild"] };
   const trendRows = trends.map(t => `<tr><td><strong>${esc(t.test)}</strong></td><td>${t.prev ? `${t.prev.value} → ` : ""}<b>${t.last.value}</b> ${esc(t.last.unit)}</td>
     <td>${flagBadge(t.flag)}</td><td><span class="badge ${TR[t.trend][2]}">${L(TR[t.trend][0], TR[t.trend][1])}</span></td><td>${esc(t.last.date)}</td></tr>`).join("") || emptyRow(L("No lab results yet.", "Aucun résultat."), 5);
+  const SEV = { danger: 0, warn: 1, info: 2 };
+  alerts.sort((a, b) => SEV[a.level] - SEV[b.level]);
   const alertHtml = alerts.length ? alerts.map(a => `<div class="alert ${a.level}">${a.level === "danger" ? "⛔" : a.level === "warn" ? "⚠️" : "ℹ️"} ${esc(a.msg)}</div>`).join("")
     : `<div class="alert ok">✓ ${L("No interactions found in your current medications.", "Aucune interaction trouvée.")}</div>`;
   const due = plan.filter(i => i.status === "due").length;
@@ -1673,7 +1677,7 @@ function renderForYou() {
     <div class="card"><h2><span class="stepnum">3</span> ${L("Your lab trends", "Vos tendances d'analyses")}</h2>
       <table><thead><tr><th>${L("Test", "Test")}</th><th>${L("Change", "Évolution")}</th><th>${L("Latest", "Dernier")}</th><th>${L("Trend", "Tendance")}</th><th>${L("Date", "Date")}</th></tr></thead><tbody>${trendRows}</tbody></table></div>
 
-    <div class="card"><h2><span class="stepnum">4</span> ${L("Medication safety check", "Vérification de vos médicaments")}</h2>${alertHtml}</div>
+    <div class="card"><h2><span class="stepnum">4</span> ${L("Medication safety check", "Vérification de vos médicaments")}</h2>${alertHtml}<p class="muted">${L("A warning list is not a safety guarantee. If no warning appears, that does not mean a combination is safe. Never stop a prescribed medicine on your own; ask your pharmacist first.", "Une liste d'alertes ne garantit pas la sécurité. L'absence d'alerte ne signifie pas qu'une combinaison est sûre. N'arrêtez jamais un médicament prescrit sans en parler d'abord à votre pharmacien.")}</p></div>
 
     <div class="card"><h2><span class="stepnum">5</span> ${L("Questions for your next visit", "Questions pour votre prochaine visite")}</h2>
       ${questions.length ? `<ol class="qlist">${questions.map(q => `<li>${esc(q)}</li>`).join("")}</ol>
@@ -1703,6 +1707,12 @@ window.questionsToDoctor = function() {
 const LANGS = [["en", "English"], ["fa", "فارسی"], ["fr", "Français"]];
 const I18N_EXTRA = {
  fa: {
+  "A warning list is not a safety guarantee. If no warning appears, that does not mean a combination is safe. Never stop a prescribed medicine on your own; ask your pharmacist first.": "فهرست هشدارها تضمین ایمنی نیست. نبودن هشدار به معنای بی‌خطر بودن ترکیب نیست. هرگز بدون مشورت با داروساز، داروی تجویزشده را خودسرانه قطع نکنید.",
+  "doses taken in the last 7 days": "دوزهای مصرف‌شده در ۷ روز گذشته",
+  "Higher risk: family history": "خطر بالاتر: سابقه خانوادگی",
+  "Average risk": "خطر متوسط",
+  "Risque plus élevé : antécédents familiaux": "خطر بالاتر: سابقه خانوادگی",
+  "Risque moyen": "خطر متوسط",
   "Everything": "همه‌چیز",
   "Pescatarian": "گیاهخوار با ماهی (پسکتارین)",
   "Vegetarian": "گیاهخوار (لاکتو-اوو)",
@@ -2002,6 +2012,21 @@ function mergeDeep(a, b) {
   const o = { ...a };
   for (const k in b) o[k] = (b[k] && typeof b[k] === "object" && !Array.isArray(b[k]) && a[k] && typeof a[k] === "object") ? mergeDeep(a[k], b[k]) : b[k];
   return o;
+}
+
+/* ================== ADHERENCE + RISK LABELS ================== */
+function last7(r) {
+  let n = 0;
+  for (let i = 0; i < 7; i++) { const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); if (r.taken.includes(d)) n++; }
+  return n;
+}
+const RISK_KEY = { crc: "colon", breast: "breast", lipids: "heart", dm: "diabetes" };
+function riskBadge(i) {
+  const fam = (data.lifestyle && data.lifestyle.family) || [];
+  if (RISK_KEY[i.id] && fam.includes(RISK_KEY[i.id]))
+    return ` <span class="badge flag-low">${L("Higher risk: family history", "Risque plus élevé : antécédents familiaux")}</span>`;
+  if (i.cat === "screening") return ` <span class="badge sev-mild">${L("Average risk", "Risque moyen")}</span>`;
+  return "";
 }
 
 /* ================== INIT ================== */
